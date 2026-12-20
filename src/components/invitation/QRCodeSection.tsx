@@ -98,20 +98,7 @@ export default function QRCodeSection({
       <div style={{ maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
 
         {/* Numéro décoratif */}
-        <p
-          className="font-display"
-          style={{
-            fontSize:     '6rem',
-            fontWeight:   300,
-            color:        'var(--gold)',
-            opacity:      0.06,
-            lineHeight:   1,
-            marginBottom: '-32px',
-            userSelect:   'none',
-          }}
-        >
-          04
-        </p>
+        <p aria-hidden="true" className="font-display invitation-section-number" />
 
         <p className="label-overline" style={{ marginBottom: '12px' }}>
           Votre pass d&apos;entrée

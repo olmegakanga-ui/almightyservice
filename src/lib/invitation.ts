@@ -35,6 +35,7 @@ export interface FullInvitationData {
   giftOptions:         string[]
   giftPreferenceMessage?: string
   showGiftPreferenceMessage?: boolean
+  showSectionNumbers?: boolean
   sectionsOrder:       string[]
   dressCode:           string | null
   dressColors:         string[]
@@ -149,6 +150,7 @@ export async function getInvitationByToken(
     giftOptions:         Array.isArray(event.gift_options) ? event.gift_options : ['envelope','present'],
     giftPreferenceMessage: event.invitation_gift_note ?? event.gift_preference_message ?? undefined,
     showGiftPreferenceMessage: event.invitation_gift_note != null ? !!event.invitation_gift_note.trim() : Array.isArray(event.gift_message_channels) && event.gift_message_channels.includes('DIGITAL_INVITATION'),
+    showSectionNumbers: event.show_section_numbers ?? true,
     sectionsOrder:       resolveSections(event.sections_order),
     dressCode:           event.dress_code ?? null,
     dressColors:         Array.isArray(event.dress_colors) ? event.dress_colors : [],

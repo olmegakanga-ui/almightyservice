@@ -81,6 +81,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
 
 
   // ── Sections dynamiques ───────────────────────────────────
+  const numbering = event.showSectionNumbers !== false ? 'numbered-invitation' : ''
   const SECTIONS: Record<string, React.ReactNode> = {
     countdown: (
       <React.Fragment key="countdown">
@@ -201,7 +202,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
     return (
       <AnimatedInvitation event={event}>
         {extras.length > 0 && (
-          <div style={{ background: '#171419', color: 'white', '--gold': goldColor, '--gold-light': goldLight, '--gold-border': goldBorder } as React.CSSProperties}>
+          <div className={numbering} style={{ background: '#171419', color: 'white', '--gold': goldColor, '--gold-light': goldLight, '--gold-border': goldBorder } as React.CSSProperties}>
             {extras.map(key => SECTIONS[key])}
           </div>
         )}
@@ -272,7 +273,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
 
       {/* Contenu */}
       <main
-        className={event.presentationStyle === 'floral' ? 'floral-theme' : undefined}
+        className={[numbering, event.presentationStyle === 'floral' ? 'floral-theme' : ''].filter(Boolean).join(' ')}
         style={{
           position:   'relative',
           zIndex:     2,

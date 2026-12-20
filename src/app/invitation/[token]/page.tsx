@@ -78,6 +78,7 @@ export default async function InvitationPage({
     giftOptions:         data.giftOptions,
     giftPreferenceMessage: data.giftPreferenceMessage,
     showGiftPreferenceMessage: data.showGiftPreferenceMessage,
+    showSectionNumbers: data.showSectionNumbers,
     sectionsOrder:       data.sectionsOrder,
     dressCode:           data.dressCode,
     dressColors:         data.dressColors,

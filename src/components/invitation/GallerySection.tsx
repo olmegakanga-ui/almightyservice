@@ -70,6 +70,7 @@ export default function GallerySection({ images, groomName, brideName }: Props) 
           transform:    visible ? 'translateY(0)' : 'translateY(24px)',
           transition:   'all 1s cubic-bezier(0.16,1,0.3,1)',
         }}>
+          <p aria-hidden="true" className="font-display invitation-section-number" />
           <p className="label-overline" style={{ marginBottom: '14px', opacity: 0.9 }}>
             Notre album
           </p>

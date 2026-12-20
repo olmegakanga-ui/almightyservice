@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Check, X, Clock } from 'lucide-react'
+import { Check, X, Clock, ArrowRight } from 'lucide-react'
 import { parseEventDate } from '@/lib/date-utils'
 
 interface Props {
@@ -49,6 +49,7 @@ export default function RsvpSection({
   }, [])
 
   const updateRsvp = async (next: Status) => {
+    if (loading) return
     setLoading(true)
     setError(null)
     try {
@@ -98,20 +99,7 @@ export default function RsvpSection({
           transition:'all 1s cubic-bezier(0.16,1,0.3,1)',
         }}
       >
-        <p
-          className="font-display"
-          style={{
-            fontSize:   '6rem',
-            fontWeight: 300,
-            color:      'var(--gold)',
-            opacity:    0.06,
-            lineHeight: 1,
-            marginBottom: '-32px',
-            userSelect: 'none',
-          }}
-        >
-          03
-        </p>
+        <p aria-hidden="true" className="font-display invitation-section-number" />
 
         <p className="label-overline" style={{ marginBottom: '16px' }}>
           Confirmation de présence
@@ -182,7 +170,7 @@ export default function RsvpSection({
 
         {/* Erreur */}
         {error && (
-          <p style={{
+          <p role="alert" style={{
             color:        '#E89AA6',
             fontSize:     '0.8rem',
             marginBottom: '16px',
@@ -198,7 +186,14 @@ export default function RsvpSection({
         {/* En attente */}
         {status === 'pending' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <p id="rsvp-instructions" style={{ color: 'white', fontSize: '0.96rem', lineHeight: 1.65, marginBottom: 4 }}>
+              <strong>P.S. Votre réponse est en attente.</strong><br />
+              Pour confirmer votre présence, cliquez sur « Confirmer ma présence » ci-dessous.
+              Attendez que le message « Présence confirmée » s’affiche.
+            </p>
             <button
+              type="button"
+              aria-describedby="rsvp-instructions"
               onClick={() => updateRsvp('confirmed')}
               disabled={loading}
               style={{
@@ -221,8 +216,8 @@ export default function RsvpSection({
                 transition:     'all 0.3s ease',
               }}
             >
-              <Check size={15} />
-              {loading ? 'Confirmation...' : 'Confirmer ma présence'}
+              {loading ? 'Enregistrement…' : 'Confirmer ma présence'}
+              {!loading && <ArrowRight aria-hidden="true" size={18} style={{ flexShrink: 0 }} />}
             </button>
 
             <button
@@ -256,7 +251,7 @@ export default function RsvpSection({
 
         {/* Confirmé */}
         {status === 'confirmed' && (
-          <div style={{
+          <div role="status" style={{
             padding:      '48px 32px',
             borderRadius: '24px',
             background:   'rgba(90,138,106,0.08)',
