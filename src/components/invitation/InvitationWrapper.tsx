@@ -13,6 +13,7 @@ import RsvpSection from '@/components/invitation/RsvpSection'
 import QRCodeSection from '@/components/invitation/QRCodeSection'
 import DrinksSection from '@/components/invitation/DrinksSection'
 import GuestbookSection from '@/components/invitation/GuestbookSection'
+import ReceptionMusic from '@/components/invitation/ReceptionMusic'
 import GiftSection from '@/components/invitation/GiftSection'
 import DressCodeSection from '@/components/invitation/DressCodeSection'
 import GallerySection from '@/components/invitation/GallerySection'
@@ -78,7 +79,6 @@ export default function InvitationWrapper({ event, guest }: Props) {
     }
   }, [event.musicUrl, started])
 
-  if (event.presentationStyle === 'animated') return <AnimatedInvitation event={event} />
 
   // ── Sections dynamiques ───────────────────────────────────
   const SECTIONS: Record<string, React.ReactNode> = {
@@ -140,12 +140,19 @@ export default function InvitationWrapper({ event, guest }: Props) {
         <Divider />
       </React.Fragment>
     ),
-    gift: (
+    receptionMusic: !!event.receptionGenres?.length && (
+      <React.Fragment key="receptionMusic">
+        <ReceptionMusic event={event} />
+        <Divider />
+      </React.Fragment>
+    ),
+    gift: !!event.giftOptions.length && (
       <React.Fragment key="gift">
         <GiftSection
           guestId={guest.id}
           eventId={event.id}
           initialChoice={guest.giftChoice}
+          preferredGift={event.preferredGift}
           giftOptions={event.giftOptions}
           giftPreferenceMessage={event.giftPreferenceMessage}
           showGiftPreferenceMessage={event.showGiftPreferenceMessage}
@@ -189,6 +196,18 @@ export default function InvitationWrapper({ event, guest }: Props) {
   // Un tableau vide signifie « toutes les sections optionnelles désactivées »
   // et doit être respecté tel quel.
   const order = Array.isArray(event.sectionsOrder) ? event.sectionsOrder : []
+  if (event.presentationStyle === 'animated') {
+    const extras = order.filter(key => (key === 'receptionMusic' || (key === 'gift' && event.animatedGiftsEnabled)) && SECTIONS[key])
+    return (
+      <AnimatedInvitation event={event}>
+        {extras.length > 0 && (
+          <div style={{ background: '#171419', color: 'white', '--gold': goldColor, '--gold-light': goldLight, '--gold-border': goldBorder } as React.CSSProperties}>
+            {extras.map(key => SECTIONS[key])}
+          </div>
+        )}
+      </AnimatedInvitation>
+    )
+  }
 
   return (
     <>

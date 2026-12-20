@@ -24,6 +24,11 @@ export interface EventData {
   themeColorSecondary:  string
   musicUrl:             string | null
   musicVolume:          number
+  receptionGenres?: string[]
+  receptionTitle?: string
+  receptionMessage?: string
+  animatedGiftsEnabled?: boolean
+  preferredGift?: 'envelope' | 'present' | null
   giftOptions:          string[]
   giftPreferenceMessage?: string
   showGiftPreferenceMessage?: boolean

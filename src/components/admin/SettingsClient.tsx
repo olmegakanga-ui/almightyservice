@@ -1,5 +1,7 @@
 'use client'
 
+import ReceptionMusicSettings from '@/components/admin/ReceptionMusicSettings'
+import { cleanGenres, giftMode, giftModes, giftSettings, type GiftMode, type PreferredGift } from '@/lib/reception'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -53,6 +55,11 @@ interface Event {
   bride_phone?:              string
   music_url?:                string
   music_volume?:             number
+  reception_genres?: string[]
+  reception_title?: string | null
+  reception_message?: string | null
+  preferred_gift?: PreferredGift
+  invitation_gift_note?: string | null
   gift_options?:             string[]
   sections_order?:           string[]
   gallery_images?:           string[]
@@ -93,6 +100,7 @@ const SECTION_LABELS: Record<string, string> = {
   qrcode:    'QR Code d\'entrée',
   drinks:    'Choix des boissons',
   guestbook: 'Livre d\'or',
+  receptionMusic: 'Ambiance musicale',
   gift:      'Type de cadeau',
   map:       'Carte & Plan',
   dresscode: 'Dress code',
@@ -106,6 +114,7 @@ const SECTION_HINTS: Record<string, string> = {
   qrcode:    'Code d\'entrée à scanner au contrôle',
   drinks:    'L\'invité choisit jusqu\'à 2 boissons',
   guestbook: 'Message des invités aux mariés',
+  receptionMusic: 'Genres musicaux de la réception',
   gift:      'Enveloppe ou présent',
   map:       'Localisation et itinéraire',
   dresscode: 'Tenue et couleurs suggérées',
@@ -131,7 +140,6 @@ function GiftMessageSettings({ form, set, inputStyle, labelStyle, focus, blur }:
     { id: 'RELANCE', label: 'Relance' },
     { id: 'RAPPEL_WA', label: 'Rappel J-1' },
     { id: 'MERCI', label: 'Message du jour J' },
-    { id: 'DIGITAL_INVITATION', label: 'Invitation numérique' },
   ]
 
   return <div style={{ marginTop: '26px', paddingTop: '22px', borderTop: '1px solid rgba(255,255,255,0.07)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -206,6 +214,11 @@ export default function SettingsClient({ event }: Props) {
     bride_phone:               event.bride_phone  ?? '',
     music_url:                 event.music_url    ?? '',
     music_volume:              event.music_volume ?? 30,
+    reception_genres: cleanGenres(event.reception_genres),
+    reception_title: event.reception_title ?? 'Ambiance musicale',
+    reception_message: event.reception_message ?? '',
+    preferred_gift: event.preferred_gift ?? null,
+    invitation_gift_note: event.invitation_gift_note ?? null,
     gift_options:              event.gift_options    ?? ['envelope','present'],
     sections_order:            Array.isArray(event.sections_order) ? event.sections_order : DEFAULT_SECTIONS,
     gallery_images:            Array.isArray(event.gallery_images) ? event.gallery_images : [],
@@ -268,6 +281,11 @@ export default function SettingsClient({ event }: Props) {
           bride_phone:               form.bride_phone.trim(),
           music_url:                 form.music_url.trim() || null,
           music_volume:              Number(form.music_volume),
+          reception_genres: cleanGenres(form.reception_genres),
+          reception_title: form.reception_title.trim() || null,
+          reception_message: form.reception_message.trim() || null,
+          preferred_gift: form.preferred_gift,
+          invitation_gift_note: form.invitation_gift_note?.trim() ?? null,
           gift_options:              form.gift_options,
           sections_order:            form.sections_order,
           gallery_images:            form.gallery_images,
@@ -338,6 +356,11 @@ export default function SettingsClient({ event }: Props) {
       bride_phone:               event.bride_phone  ?? '',
       music_url:                 event.music_url    ?? null,
       music_volume:              event.music_volume ?? 30,
+      reception_genres: cleanGenres(event.reception_genres),
+      reception_title: event.reception_title ?? null,
+      reception_message: event.reception_message ?? null,
+      preferred_gift: event.preferred_gift ?? null,
+      invitation_gift_note: event.invitation_gift_note ?? null,
       gift_options:              event.gift_options   ?? ['envelope','present'],
       sections_order:            Array.isArray(event.sections_order) ? event.sections_order : DEFAULT_SECTIONS,
       gallery_images:            Array.isArray(event.gallery_images) ? event.gallery_images : [],
@@ -371,7 +394,7 @@ export default function SettingsClient({ event }: Props) {
 
   // Sections — ordre
   const activeSections   = form.sections_order as string[]
-  const inactiveSections = DEFAULT_SECTIONS.filter(s => !activeSections.includes(s))
+  const inactiveSections = [...DEFAULT_SECTIONS, 'receptionMusic'].filter(s => !activeSections.includes(s))
 
   const moveSectionUp = (idx: number) => {
     if (idx === 0) return
@@ -391,6 +414,19 @@ export default function SettingsClient({ event }: Props) {
     set('sections_order', activeSections.filter(s => s !== key))
   const enableSection  = (key: string) =>
     set('sections_order', [...activeSections, key])
+
+  const mode = activeSections.includes('gift') && !(form.presentation_style === 'animated' && form.invitation_gift_note === null) ? giftMode(form.gift_options, form.preferred_gift) : 'hidden'
+  const changeGiftMode = (next: GiftMode) => {
+    if (next === 'hidden') return disableSection('gift')
+    const { options, preferred, message } = giftSettings(next)
+    setForm(prev => ({
+      ...prev,
+      gift_options: options,
+      preferred_gift: preferred,
+      invitation_gift_note: message,
+      sections_order: prev.sections_order.includes('gift') ? prev.sections_order : [...prev.sections_order, 'gift'],
+    }))
+  }
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '12px 16px',
@@ -891,7 +927,7 @@ export default function SettingsClient({ event }: Props) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '700px' }}>
           <div style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' }}>
             <p style={{ fontSize: '0.65rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', marginBottom: '16px' }}>
-              Musique d&apos;ambiance
+              Musique de fond de l’invitation
             </p>
             <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.8rem', marginBottom: '20px', lineHeight: 1.6 }}>
               La musique joue en continu à l&apos;ouverture de l&apos;invitation, en boucle avec un volume doux.
@@ -921,39 +957,39 @@ export default function SettingsClient({ event }: Props) {
             </div>
           </div>
 
+          <div style={{ padding: 24, border: '1px solid rgba(255,255,255,.1)', borderRadius: 16, display: 'grid', gap: 16, color: '#c9c7c1' }}>
+            <ReceptionMusicSettings
+              active={activeSections.includes('receptionMusic')}
+              toggle={() => activeSections.includes('receptionMusic') ? disableSection('receptionMusic') : enableSection('receptionMusic')}
+              selected={form.reception_genres} change={items => set('reception_genres', items)} inputStyle={inputStyle}
+            />
+            <label style={labelStyle}>Titre de la rubrique
+              <input style={inputStyle} maxLength={90} placeholder="Ambiance musicale"
+                value={form.reception_title} onChange={e => set('reception_title', e.target.value)} />
+            </label>
+            <label style={labelStyle}>Message facultatif
+              <textarea style={inputStyle} rows={3} value={form.reception_message}
+                onChange={e => set('reception_message', e.target.value)} />
+            </label>
+          </div>
+
           <div style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' }}>
             <p style={{ fontSize: '0.65rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', marginBottom: '16px' }}>
               Options de cadeaux
             </p>
-            <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.8rem', marginBottom: '20px', lineHeight: 1.6 }}>
-              Choisissez quelles options afficher sur l&apos;invitation. Si une seule option est activée, elle sera pré-sélectionnée automatiquement.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {[
-                { id: 'envelope', label: 'Enveloppe', sub: 'Don en espèces' },
-                { id: 'present',  label: 'Présent',   sub: 'Cadeau emballé' },
-              ].map(opt => {
-                const isActive = (form.gift_options as string[]).includes(opt.id)
-                return (
-                  <div key={opt.id} onClick={() => {
-                    const current = form.gift_options as string[]
-                    set('gift_options', isActive ? current.filter(o => o !== opt.id) : [...current, opt.id])
-                  }} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 16px', background: isActive ? 'rgba(201,169,110,0.06)' : 'rgba(255,255,255,0.02)', border: isActive ? '1px solid rgba(201,169,110,0.25)' : '1px solid rgba(255,255,255,0.06)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }}>
-                    <div style={{ width: '22px', height: '22px', borderRadius: '6px', border: isActive ? 'none' : '1px solid rgba(255,255,255,0.2)', background: isActive ? 'var(--gold)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.2s ease' }}>
-                      {isActive && <span style={{ color: '#0D0B09', fontSize: '13px', fontWeight: 700 }}>✓</span>}
-                    </div>
-                    <div>
-                      <p style={{ color: isActive ? 'var(--gold-light)' : 'rgba(255,255,255,0.6)', fontSize: '0.88rem' }}>{opt.label}</p>
-                      <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem' }}>{opt.sub}</p>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-            {(form.gift_options as string[]).length === 0 && (
-              <p style={{ color: '#E89AA6', fontSize: '0.78rem', marginTop: '10px', padding: '10px', background: 'rgba(184,80,96,0.08)', borderRadius: '8px' }}>
-                Aucune option — la section cadeaux sera masquée sur l&apos;invitation.
-              </p>
+            <label style={labelStyle}>Préférence des mariés sur l’invitation
+              <select style={inputStyle} value={mode} onChange={e => changeGiftMode(e.target.value as GiftMode)}>
+                {Object.entries(giftModes).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            {mode !== 'hidden' && (
+              <label style={{ ...labelStyle, marginTop: 16 }}>Message sur l’invitation
+                <textarea style={inputStyle} rows={4}
+                  placeholder="Message facultatif"
+                  value={form.invitation_gift_note ?? (form.gift_message_channels.includes('DIGITAL_INVITATION') ? form.gift_preference_message : '')}
+                  onChange={e => set('invitation_gift_note', e.target.value)} />
+                <small>Changer de préférence propose un nouveau texte. Les messages de relance sont réglés séparément.</small>
+              </label>
             )}
             <GiftMessageSettings form={form} set={set} inputStyle={inputStyle} labelStyle={labelStyle} focus={focus} blur={blur} />
           </div>
