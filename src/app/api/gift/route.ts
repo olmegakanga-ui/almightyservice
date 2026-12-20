@@ -17,6 +17,17 @@ export async function POST(request: NextRequest) {
     const supabase = await createClient()
     const db = supabase as any
 
+    const { data: event, error: readError } = await db.from('events')
+      .select('gift_options, sections_order').eq('id', eventId).eq('status', 'active').single()
+    if (readError || !event ||
+        (Array.isArray(event.sections_order) && !event.sections_order.includes('gift')) ||
+        (Array.isArray(event.gift_options) && !event.gift_options.includes(giftType))) {
+      return NextResponse.json({ error: 'Option indisponible' }, { status: 400 })
+    }
+    const { data: guest } = await db.from('guests').select('id')
+      .eq('event_id', eventId).eq('id', guestId).single()
+    if (!guest) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
+
     const { error } = await db
       .from('gift_choices')
       .upsert(

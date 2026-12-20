@@ -1,3 +1,4 @@
+import { cleanGenres } from '@/lib/reception'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createClient } from '@/lib/supabase/server'
 import { DrinkCategory, ProgramItem } from '@/types/database.types'
@@ -26,6 +27,11 @@ export interface FullInvitationData {
   themeColorSecondary: string
   musicUrl:            string | null
   musicVolume:         number
+  receptionGenres?: string[]
+  receptionTitle?: string
+  receptionMessage?: string
+  animatedGiftsEnabled?: boolean
+  preferredGift?: 'envelope' | 'present' | null
   giftOptions:         string[]
   giftPreferenceMessage?: string
   showGiftPreferenceMessage?: boolean
@@ -135,9 +141,14 @@ export async function getInvitationByToken(
     themeColorSecondary: event.theme_color_secondary ?? '#D4B483',
     musicUrl:            event.music_url             ?? null,
     musicVolume:         event.music_volume          ?? 30,
+    receptionGenres: cleanGenres(event.reception_genres),
+    receptionTitle: event.reception_title?.trim(),
+    receptionMessage: event.reception_message?.trim(),
+    animatedGiftsEnabled: event.invitation_gift_note != null,
+    preferredGift: event.preferred_gift ?? null,
     giftOptions:         Array.isArray(event.gift_options) ? event.gift_options : ['envelope','present'],
-    giftPreferenceMessage: event.gift_preference_message ?? undefined,
-    showGiftPreferenceMessage: Array.isArray(event.gift_message_channels) && event.gift_message_channels.includes('DIGITAL_INVITATION'),
+    giftPreferenceMessage: event.invitation_gift_note ?? event.gift_preference_message ?? undefined,
+    showGiftPreferenceMessage: event.invitation_gift_note != null ? !!event.invitation_gift_note.trim() : Array.isArray(event.gift_message_channels) && event.gift_message_channels.includes('DIGITAL_INVITATION'),
     sectionsOrder:       resolveSections(event.sections_order),
     dressCode:           event.dress_code ?? null,
     dressColors:         Array.isArray(event.dress_colors) ? event.dress_colors : [],

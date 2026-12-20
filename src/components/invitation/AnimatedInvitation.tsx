@@ -16,7 +16,7 @@ function ink(hex: string) {
 }
 const SCENE_TIMING = [3900, 8400] // measured from the completed petal animation
 
-export default function AnimatedInvitation({ event }: { event: EventData }) {
+export default function AnimatedInvitation({ event, children }: { event: EventData; children?: React.ReactNode }) {
   const [phase, setPhase] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [run, setRun] = useState(0)
@@ -60,10 +60,12 @@ export default function AnimatedInvitation({ event }: { event: EventData }) {
         </div>
       </section>
       <WaxEnvelope key={envelopeVersion} opening={phase !== 0} hidden={phase >= 2} groomName={event.groomName} brideName={event.brideName} onOpen={open} onReveal={() => setPhase(2)} />
-      {phase === 4 && <footer className="animated-footer"><p className="animated-brand">Almighty Service</p><button className="animated-replay" onClick={() => { setPlaying(false); setPhase(0); setEnvelopeVersion(v => v + 1) }}>Revoir l’invitation</button></footer>}
+      {phase === 4 && <footer className="animated-footer"><p className="animated-brand">Almighty Service{children && ' · Infos ↓'}</p><button className="animated-replay" onClick={() => { setPlaying(false); setPhase(0); setEnvelopeVersion(v => v + 1) }}>Revoir l’invitation</button></footer>}
     </div>
+    {phase === 4 && children}
     <style>{`
-      .animated-invitation { min-height:100svh; background:var(--paper); color:var(--ink); display:flex; justify-content:center; }
+      .animated-invitation { min-height:100svh; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+      .animated-invitation > div:not(.animated-stage) { width:min(100%,720px); }
       .animated-stage { position:relative; width:min(100%,calc(100svh * .5625)); container-type:inline-size; height:100svh; min-height:540px; overflow:hidden; isolation:isolate; background:var(--card); }
       .animated-flowers { position:absolute; inset:0; background:url('/images/floral-invitation-v2.webp') center/cover; filter:grayscale(1); mix-blend-mode:luminosity; opacity:.32; }
       .animated-wash { position:absolute; inset:0; background:linear-gradient(90deg,transparent,var(--card) 35%,var(--card) 65%,transparent); opacity:.42; }

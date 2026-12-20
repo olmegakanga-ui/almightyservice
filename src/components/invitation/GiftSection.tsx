@@ -6,6 +6,7 @@ interface Props {
   guestId:      string
   eventId:      string
   initialChoice: 'envelope' | 'present' | null
+  preferredGift?: GiftType
   giftOptions:  string[]
   giftPreferenceMessage?: string
   showGiftPreferenceMessage?: boolean
@@ -27,7 +28,7 @@ const ALL_OPTIONS = [
   },
   {
     id: 'present' as const,
-    label: 'Présent',
+    label: 'Bien matériel',
     sub:   'Cadeau emballé',
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -39,8 +40,9 @@ const ALL_OPTIONS = [
   },
 ]
 
-export default function GiftSection({ guestId, eventId, initialChoice, giftOptions, giftPreferenceMessage, showGiftPreferenceMessage }: Props) {
-  const [choice, setChoice]   = useState<GiftType>(initialChoice)
+export default function GiftSection({ guestId, eventId, initialChoice, preferredGift, giftOptions, giftPreferenceMessage, showGiftPreferenceMessage }: Props) {
+  const [choice, setChoice]   = useState<GiftType>(initialChoice && giftOptions.includes(initialChoice) ? initialChoice : null)
+  const [failed, setFailed] = useState(false)
   const [saving, setSaving]   = useState(false)
   const sectionRef            = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
@@ -48,12 +50,6 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
   // Filtrer les options selon la config admin
   const options = ALL_OPTIONS.filter(o => giftOptions.includes(o.id))
 
-  // Si une seule option — pré-sélectionner
-  useEffect(() => {
-    if (options.length === 1 && !choice) {
-      setChoice(options[0].id)
-    }
-  }, [options.length])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -67,17 +63,19 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
   }, [])
 
   const select = async (id: GiftType) => {
-    const next = choice === id ? null : id
-    setChoice(next)
-    if (!next) return
+    if (!id || choice === id || saving) return
+    setFailed(false)
     setSaving(true)
     try {
-      await fetch('/api/gift', {
+      const response = await fetch('/api/gift', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ guestId, eventId, giftType: next }),
+        body:    JSON.stringify({ guestId, eventId, giftType: id }),
       })
+      if (!response.ok) throw new Error('Enregistrement impossible')
+      setChoice(id)
     } catch (err) {
+      setFailed(true)
       console.error('Erreur sauvegarde cadeau:', err)
     } finally {
       setSaving(false)
@@ -104,6 +102,7 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
           <h2 className="font-display" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 300, color: 'white', letterSpacing: '-0.01em' }}>
             Type de cadeau
           </h2>
+          {failed && <p role="alert">Choix non enregistré. Veuillez réessayer.</p>}
           {saving && <p style={{ color: 'var(--gold)', fontSize: '0.75rem', marginTop: '8px' }}>Sauvegarde...</p>}
         </div>
 
@@ -116,7 +115,7 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
 
         <div style={{
           display:             'grid',
-          gridTemplateColumns: options.length === 1 ? '1fr' : '1fr 1fr',
+          gridTemplateColumns: options.length === 1 ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))',
           gap:                 '16px',
           maxWidth:            options.length === 1 ? '320px' : '100%',
           margin:              '0 auto',
@@ -126,6 +125,8 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
             return (
               <button
                 key={opt.id}
+                disabled={saving}
+                aria-pressed={isSel}
                 onClick={() => select(opt.id)}
                 style={{
                   display:        'flex',
@@ -162,6 +163,11 @@ export default function GiftSection({ guestId, eventId, initialChoice, giftOptio
                 <div style={{ textAlign: 'center' }}>
                   <p className="font-display" style={{ fontSize: '1.3rem', color: isSel ? 'var(--gold-light)' : 'rgba(255,255,255,0.7)', marginBottom: '4px' }}>
                     {opt.label}
+                {options.length > 1 && preferredGift === opt.id && (
+                  <span style={{ display: 'block', fontSize: '.83rem', color: 'var(--gold)', fontWeight: 600, marginTop: 6 }}>
+                    ★ Préférence des mariés
+                  </span>
+                )}
                   </p>
                   <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)' }}>{opt.sub}</p>
                 </div>
