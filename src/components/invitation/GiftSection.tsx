@@ -95,9 +95,7 @@ export default function GiftSection({ guestId, eventId, initialChoice, preferred
         transition: 'all 1s cubic-bezier(0.16,1,0.3,1)',
       }}>
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <p className="font-display" style={{ fontSize: '6rem', fontWeight: 300, color: 'var(--gold)', opacity: 0.06, lineHeight: 1, marginBottom: '-32px', userSelect: 'none' }}>
-            07
-          </p>
+          <p aria-hidden="true" className="font-display invitation-section-number" />
           <p className="label-overline" style={{ marginBottom: '12px' }}>Votre présent</p>
           <h2 className="font-display" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 300, color: 'white', letterSpacing: '-0.01em' }}>
             Type de cadeau

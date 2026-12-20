@@ -66,20 +66,7 @@ export default function MapSection({ venueName, venueAddress, lat, lng }: Props)
             transition: 'all 0.9s cubic-bezier(0.16,1,0.3,1)',
           }}
         >
-          <p
-            className="font-display"
-            style={{
-              fontSize: '6rem',
-              fontWeight: 300,
-              color: 'var(--gold)',
-              opacity: 0.06,
-              lineHeight: 1,
-              marginBottom: '-32px',
-              userSelect: 'none',
-            }}
-          >
-            07
-          </p>
+          <p aria-hidden="true" className="font-display invitation-section-number" />
 
           <p className="label-overline" style={{ marginBottom: '12px' }}>
             Lieu de réception

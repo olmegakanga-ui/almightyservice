@@ -317,3 +317,22 @@ select optgroup {
   font-style: normal;
   font-weight: 600;
 }
+/* Count only the headings rendered in this invitation, in their actual order. */
+.numbered-invitation { counter-reset: invitation-section; }
+.invitation-section-number { display: none; }
+.numbered-invitation .invitation-section-number {
+  display: block;
+  counter-increment: invitation-section;
+  font-size: clamp(4.5rem, 12vw, 6rem);
+  font-weight: 300;
+  color: var(--gold);
+  opacity: .18;
+  line-height: 1;
+  text-align: center;
+  margin: 0 0 -.3em;
+  user-select: none;
+  pointer-events: none;
+}
+.numbered-invitation .invitation-section-number::before {
+  content: counter(invitation-section, decimal-leading-zero);
+}

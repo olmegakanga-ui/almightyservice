@@ -61,6 +61,7 @@ interface Event {
   preferred_gift?: PreferredGift
   invitation_gift_note?: string | null
   gift_options?:             string[]
+  show_section_numbers?: boolean
   sections_order?:           string[]
   gallery_images?:           string[]
   envelope_message?:         string
@@ -220,6 +221,7 @@ export default function SettingsClient({ event }: Props) {
     preferred_gift: event.preferred_gift ?? null,
     invitation_gift_note: event.invitation_gift_note ?? null,
     gift_options:              event.gift_options    ?? ['envelope','present'],
+    show_section_numbers: event.show_section_numbers ?? true,
     sections_order:            Array.isArray(event.sections_order) ? event.sections_order : DEFAULT_SECTIONS,
     gallery_images:            Array.isArray(event.gallery_images) ? event.gallery_images : [],
     envelope_message:          event.envelope_message ?? '',
@@ -287,6 +289,7 @@ export default function SettingsClient({ event }: Props) {
           preferred_gift: form.preferred_gift,
           invitation_gift_note: form.invitation_gift_note?.trim() ?? null,
           gift_options:              form.gift_options,
+          show_section_numbers: form.show_section_numbers,
           sections_order:            form.sections_order,
           gallery_images:            form.gallery_images,
           envelope_message:          form.envelope_message.trim() || null,
@@ -362,6 +365,7 @@ export default function SettingsClient({ event }: Props) {
       preferred_gift: event.preferred_gift ?? null,
       invitation_gift_note: event.invitation_gift_note ?? null,
       gift_options:              event.gift_options   ?? ['envelope','present'],
+      show_section_numbers: event.show_section_numbers ?? true,
       sections_order:            Array.isArray(event.sections_order) ? event.sections_order : DEFAULT_SECTIONS,
       gallery_images:            Array.isArray(event.gallery_images) ? event.gallery_images : [],
       envelope_message:          event.envelope_message ?? null,
@@ -1005,6 +1009,18 @@ export default function SettingsClient({ event }: Props) {
           <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.75rem', marginBottom: '24px' }}>
             Hero et Footer sont toujours affichés, en première et dernière position.
           </p>
+
+          <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: 16, marginBottom: 24, borderRadius: 14, border: '1px solid rgba(255,255,255,.16)', cursor: 'pointer' }}>
+            <input type="checkbox" checked={form.show_section_numbers}
+              onChange={e => set('show_section_numbers', e.target.checked)}
+              style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--gold)' }} />
+            <span style={{ color: 'white', fontSize: '0.9rem' }}>
+              Afficher les numéros des sections
+              <small style={{ display: 'block', marginTop: 6, color: '#ccc', lineHeight: 1.5 }}>
+                Les numéros suivent l’ordre des rubriques visibles pour ce mariage. L’invitation et le programme ont chacun leur numéro.
+              </small>
+            </span>
+          </label>
 
           {/* Sections actives */}
           <p style={{ fontSize: '0.62rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold-light)', marginBottom: '10px' }}>

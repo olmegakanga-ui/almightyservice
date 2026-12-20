@@ -33,9 +33,7 @@ export default function InvitationCardSection({ event, guest }: Props) {
 
           {/* Colonne gauche — texte invitation */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateX(0)' : 'translateX(-30px)', transition: 'all 1s cubic-bezier(0.16,1,0.3,1)' }}>
-            <p className="font-display" style={{ fontSize: '7rem', fontWeight: 300, color: 'var(--gold)', opacity: 0.08, lineHeight: 1, marginBottom: '-40px', userSelect: 'none' }}>
-              01
-            </p>
+            <p aria-hidden="true" className="font-display invitation-section-number" />
             <p className="label-overline" style={{ marginBottom: '24px', opacity: 0.9 }}>Invitation</p>
 
             <h2 className="font-script" style={{ fontSize: 'clamp(40px, 5vw, 64px)', color: 'white', lineHeight: 1.1, marginBottom: '32px', textShadow: '0 2px 20px rgba(0,0,0,0.5)' }}>
@@ -73,9 +71,7 @@ export default function InvitationCardSection({ event, guest }: Props) {
 
           {/* Colonne droite — programme */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateX(0)' : 'translateX(30px)', transition: 'all 1s cubic-bezier(0.16,1,0.3,1) 0.15s' }}>
-            <p className="font-display" style={{ fontSize: '7rem', fontWeight: 300, color: 'var(--gold)', opacity: 0.08, lineHeight: 1, marginBottom: '-40px', userSelect: 'none' }}>
-              02
-            </p>
+            <p aria-hidden="true" className="font-display invitation-section-number" />
             <p className="label-overline" style={{ marginBottom: '40px', opacity: 0.9 }}>Programme du jour</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>

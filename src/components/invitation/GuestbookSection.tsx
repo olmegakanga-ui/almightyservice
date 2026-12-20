@@ -70,20 +70,7 @@ export default function GuestbookSection({
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <p
-            className="font-display"
-            style={{
-              fontSize: '6rem',
-              fontWeight: 300,
-              color: 'var(--gold)',
-              opacity: 0.06,
-              lineHeight: 1,
-              marginBottom: '-32px',
-              userSelect: 'none',
-            }}
-          >
-            06
-          </p>
+          <p aria-hidden="true" className="font-display invitation-section-number" />
           <p className="label-overline" style={{ marginBottom: '12px' }}>
             Livre d&apos;or
           </p>

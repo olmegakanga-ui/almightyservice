@@ -32,6 +32,7 @@ export interface EventData {
   giftOptions:          string[]
   giftPreferenceMessage?: string
   showGiftPreferenceMessage?: boolean
+  showSectionNumbers?: boolean
   sectionsOrder:        string[]
   dressCode:            string | null
   dressColors:          string[]

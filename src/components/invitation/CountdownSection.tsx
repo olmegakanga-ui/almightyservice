@@ -160,6 +160,7 @@ export default function CountdownSection({ eventDate }: Props) {
           transition: 'all 1s cubic-bezier(0.16,1,0.3,1) 0.2s',
         }}
       >
+        <p aria-hidden="true" className="font-display invitation-section-number" />
         {/* Cas : aujourd'hui */}
         {mounted && timeLeft?.isToday && (
           <div>
