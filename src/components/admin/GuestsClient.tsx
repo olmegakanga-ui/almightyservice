@@ -846,16 +846,18 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
         <div role="status" style={{ padding: '16px 18px', background: 'rgba(201,169,110,.06)', border: '1px solid rgba(201,169,110,.28)', borderRadius: 14, marginBottom: 18 }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <strong style={{ color: 'var(--gold-light)' }}>Invitations · {quota.used} / {quota.capacity}</strong>
-            <button type="button" onClick={() => void reload()} style={{ color: 'white', background: 'transparent', border: 0, cursor: 'pointer', textDecoration: 'underline' }}>Actualiser</button>
+            {quota.can_extend === true && (
+              <button type="button" onClick={() => void reload()} style={{ color: 'white', background: 'transparent', border: 0, cursor: 'pointer', textDecoration: 'underline' }}>Actualiser</button>
+            )}
           </div>
-          <p style={{ color: '#eee', fontSize: '.86rem', lineHeight: 1.55, marginTop: 6 }}>
-            {quota.can_extend
-              ? 'Vous pouvez dépasser le plafond. Chaque invitation supplémentaire augmente le plafond de ce mariage.'
-              : full
-                ? 'Plafond atteint. Vous pouvez modifier ou remplacer une invitation. Pour en ajouter davantage, contactez AlmightyService.'
-                : remaining === 1 ? 'Vous pouvez encore créer une invitation.' : `Vous pouvez encore créer ${remaining} invitations.`}
-          </p>
-          <small style={{ color: '#ccc' }}>Une invitation pour deux personnes compte pour une seule invitation.</small>
+          {quota.can_extend === true && (
+            <>
+              <p style={{ color: '#eee', fontSize: '.86rem', lineHeight: 1.55, marginTop: 6 }}>
+                Vous pouvez dépasser le plafond. Chaque invitation supplémentaire augmente le plafond de ce mariage.
+              </p>
+              <small style={{ color: '#ccc' }}>Une invitation pour deux personnes compte pour une seule invitation.</small>
+            </>
+          )}
         </div>
       )}
 
