@@ -1,6 +1,6 @@
 -- One invitation = one guest record, even when it admits two people.
 -- Run in a single transaction. Prevent concurrent writes during the baseline.
-lock table public.guests in share row exclusive mode;
+lock table public.events, public.guests in share row exclusive mode;
 
 create schema invitation_limits;
 revoke all on schema invitation_limits from public, anon, authenticated;
@@ -29,8 +29,18 @@ create table invitation_limits.usage_by_event (
 );
 revoke all on all tables in schema invitation_limits from public, anon, authenticated;
 
-insert into invitation_limits.usage_by_event(event_id, used_count, capacity)
-select event_id, count(*), count(*) from public.guests group by event_id;
+-- No implicit cap on existing weddings. Opt in individually after verifying
+-- the contracted quantity. New weddings start at zero.
+create function invitation_limits.start_event()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into invitation_limits.usage_by_event(event_id) values (new.id)
+    on conflict do nothing;
+  return null;
+end $$;
+revoke all on function invitation_limits.start_event() from public, anon, authenticated;
+create trigger start_invitation_quota after insert on public.events
+for each row execute function invitation_limits.start_event();
 
 create function invitation_limits.track_guest()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -38,7 +48,9 @@ declare
   can_extend boolean;
 begin
   if tg_op = 'UPDATE' then
-    if new.event_id is distinct from old.event_id then
+    if new.event_id is distinct from old.event_id and exists (
+      select from invitation_limits.usage_by_event where event_id in (new.event_id,old.event_id)
+    ) then
       raise exception 'Une invitation ne peut pas changer de mariage.';
     end if;
     return null;
@@ -52,15 +64,14 @@ begin
 
   select exists(select from invitation_limits.owner_account where user_id = auth.uid())
     into can_extend;
-  insert into invitation_limits.usage_by_event(event_id) values (new.event_id)
-    on conflict (event_id) do nothing;
+
 
   -- Conditional UPDATE serializes writers on the same event. A rejected row
   -- rolls back the whole INSERT, including earlier rows in a CSV batch.
   update invitation_limits.usage_by_event
   set used_count = used_count + 1, capacity = greatest(capacity, used_count + 1)
   where event_id = new.event_id and (used_count < capacity or can_extend);
-  if not found then
+  if not found and exists (select from invitation_limits.usage_by_event where event_id = new.event_id) then
     raise exception 'Plafond d’invitations atteint. Contactez AlmightyService pour ajouter des invitations.';
   end if;
   return null;
@@ -78,7 +89,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     'can_extend', exists(select from invitation_limits.owner_account where user_id = auth.uid())
   )
   from public.events e
-  left join invitation_limits.usage_by_event q on q.event_id = e.id
+  join invitation_limits.usage_by_event q on q.event_id = e.id
   where e.id = p_event_id and (
     exists(select from invitation_limits.owner_account where user_id = auth.uid())
     or exists(select from public.event_users eu join auth.users u on lower(eu.email) = lower(u.email)
