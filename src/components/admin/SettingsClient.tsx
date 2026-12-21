@@ -1,5 +1,6 @@
 'use client'
 
+import InvitationLimitSettings from '@/components/admin/InvitationLimitSettings'
 import ReceptionMusicSettings from '@/components/admin/ReceptionMusicSettings'
 import { cleanGenres, giftMode, giftModes, giftSettings, type GiftMode, type PreferredGift } from '@/lib/reception'
 import { useState } from 'react'
@@ -507,6 +508,7 @@ export default function SettingsClient({ event }: Props) {
       {/* ── GÉNÉRAL ── */}
       {tab === 'general' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '700px' }}>
+          <InvitationLimitSettings key={event.id} eventId={event.id} />
           <div className="duo-grid">
             <div>
               <label style={labelStyle}>Nom du marié</label>

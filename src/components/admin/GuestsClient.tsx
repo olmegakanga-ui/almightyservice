@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
   Plus, Search, Download, Copy, Printer,
@@ -532,6 +532,19 @@ function ReportModal({
 
 // ── PAGE PRINCIPALE ─────────────────────────────────────────
 export default function GuestsClient({ event, initialGuests, tables }: Props) {
+  const [quota, setQuota] = useState<{ used: number; capacity: number; can_extend: boolean } | null>(null)
+  const refreshQuota = useCallback(async () => {
+    const { data, error } = await createClient().rpc('invitation_quota', { p_event_id: event.id })
+    setQuota(error ? null : data)
+  }, [event.id])
+  useEffect(() => {
+    const refresh = () => { void refreshQuota() }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [refreshQuota])
+  const remaining = quota && !quota.can_extend ? Math.max(0, quota.capacity - quota.used) : null
+  const full = remaining === 0
   const [guests, setGuests]               = useState<Guest[]>(initialGuests)
   const [search, setSearch]               = useState('')
   const [filter, setFilter]               = useState<'ALL' | 'HOMME' | 'FEMME'>('ALL')
@@ -606,6 +619,7 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
       .eq('event_id', event.id)
       .order('full_name', { ascending: true })
     if (data) setGuests(data)
+    await refreshQuota()
   }
 
   const handleDelete = async (guestId: string) => {
@@ -828,6 +842,23 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
         </div>
       </div>
 
+      {quota && (
+        <div role="status" style={{ padding: '16px 18px', background: 'rgba(201,169,110,.06)', border: '1px solid rgba(201,169,110,.28)', borderRadius: 14, marginBottom: 18 }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <strong style={{ color: 'var(--gold-light)' }}>Invitations · {quota.used} / {quota.capacity}</strong>
+            <button type="button" onClick={() => void reload()} style={{ color: 'white', background: 'transparent', border: 0, cursor: 'pointer', textDecoration: 'underline' }}>Actualiser</button>
+          </div>
+          <p style={{ color: '#eee', fontSize: '.86rem', lineHeight: 1.55, marginTop: 6 }}>
+            {quota.can_extend
+              ? 'Vous pouvez dépasser le plafond. Chaque invitation supplémentaire augmente le plafond de ce mariage.'
+              : full
+                ? 'Plafond atteint. Vous pouvez modifier ou remplacer une invitation. Pour en ajouter davantage, contactez AlmightyService.'
+                : remaining === 1 ? 'Vous pouvez encore créer une invitation.' : `Vous pouvez encore créer ${remaining} invitations.`}
+          </p>
+          <small style={{ color: '#ccc' }}>Une invitation pour deux personnes compte pour une seule invitation.</small>
+        </div>
+      )}
+
       {/* Toolbar */}
       <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
@@ -861,12 +892,12 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(232,154,166,0.4)', background: 'rgba(232,154,166,0.08)', color: '#E89AA6', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
             <AlertTriangle size={13} /> Report mariage
           </button>
-          <button onClick={() => setShowImport(true)}
-            style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+          <button disabled={full} onClick={() => setShowImport(true)}
+            style={{ opacity: full ? 0.45 : 1, padding: '8px 16px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.6)', cursor: full ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
             <Upload size={14} /> Importer CSV
           </button>
-          <button onClick={() => { setEditingGuest(undefined); setModalMode('add') }}
-            style={{ padding: '8px 18px', borderRadius: '8px', border: '1px solid rgba(201,169,110,0.5)', background: 'rgba(201,169,110,0.1)', color: 'var(--gold-light)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+          <button disabled={full} onClick={() => { setEditingGuest(undefined); setModalMode('add') }}
+            style={{ opacity: full ? 0.45 : 1, padding: '8px 18px', borderRadius: '8px', border: '1px solid rgba(201,169,110,0.5)', background: 'rgba(201,169,110,0.1)', color: 'var(--gold-light)', cursor: full ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
             <Plus size={15} /> Ajouter un invité
           </button>
         </div>
@@ -1036,14 +1067,14 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
       {/* Modals */}
       {modalMode && (
         <GuestModal mode={modalMode} guest={editingGuest} tables={tables} eventId={event.id}
-          onClose={() => { setModalMode(null); setEditingGuest(undefined) }}
+          onClose={() => { setModalMode(null); setEditingGuest(undefined); void refreshQuota() }}
           onSuccess={async () => { setModalMode(null); setEditingGuest(undefined); await reload() }} />
       )}
 
       {showImport && (
-        <ImportGuestsModal eventId={event.id} tables={tables}
-          onClose={() => setShowImport(false)}
-          onSuccess={async () => { setShowImport(false); await reload() }} />
+        <ImportGuestsModal remaining={remaining} eventId={event.id} tables={tables}
+          onClose={() => { setShowImport(false); void reload() }}
+          onSuccess={() => setShowImport(false)} />
       )}
 
       {showReport && (
