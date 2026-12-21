@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { X, Upload, Download, Check, AlertTriangle, Loader } from 'lucide-react'
+import { X, Upload, Download, Check, Loader } from 'lucide-react'
 
 interface Table {
   id: string
@@ -11,6 +11,7 @@ interface Table {
 }
 
 interface Props {
+  remaining?: number | null
   eventId:   string
   tables:    Table[]
   onClose:   () => void
@@ -42,7 +43,7 @@ function generateToken(fullName: string): string {
   return `inv-${clean}-${rand}${ts}`
 }
 
-export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess }: Props) {
+export default function ImportGuestsModal({ remaining = null, eventId, tables, onClose, onSuccess }: Props) {
   const [step, setStep]           = useState<'upload' | 'preview' | 'done'>('upload')
   const [guests, setGuests]       = useState<ParsedGuest[]>([])
   const [importing, setImporting] = useState(false)
@@ -112,53 +113,45 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
       const text    = e.target?.result as string
       const parsed  = parseCSV(text)
       setGuests(parsed)
+      setErrors([])
       setStep('preview')
     }
     reader.readAsText(file, 'UTF-8')
   }
 
+  const validCount = guests.filter(g => g.valid).length
+  const overLimit = remaining !== null && validCount > remaining
   const handleImport = async () => {
-    const validGuests = guests.filter(g => g.valid)
-    if (validGuests.length === 0) return
-
+    if (importing || !validCount || overLimit) return
     setImporting(true)
     setErrors([])
-
-    const supabase = createClient()
-    const db       = supabase as any
-    const errs: string[] = []
-    let count = 0
-
-    for (const guest of validGuests) {
-      // Générer un token unique pour chaque invité
-      const token = generateToken(guest.full_name)
-
-      const { error } = await db.from('guests').insert({
-        event_id:         eventId,
-        full_name:        guest.full_name,
-        phone:            guest.phone,
-        side:             guest.side,
-        is_couple:        guest.is_couple,
-        label:            guest.label,
-        table_id:         guest.table_id,
-        invitation_token: token,
-        checked_in:       false,
-      })
-
+    try {
+      // A single transaction avoids importing just part of an oversized CSV.
+      const rows = guests.filter(g => g.valid).map(guest => ({
+        event_id: eventId,
+        full_name: guest.full_name,
+        phone: guest.phone,
+        side: guest.side,
+        is_couple: guest.is_couple,
+        label: guest.label,
+        table_id: guest.table_id,
+        invitation_token: generateToken(guest.full_name),
+        checked_in: false,
+      }))
+      const { error } = await createClient().from('guests').insert(rows)
       if (error) {
-        errs.push(guest.full_name + ' : ' + error.message)
-      } else {
-        count++
+        setErrors([error.message])
+        return
       }
+      setImported(rows.length)
+      setStep('done')
+    } catch {
+      setErrors(['Vérifiez la liste des invités avant de relancer cet import.'])
+    } finally {
+      setImporting(false)
     }
-
-    setImported(count)
-    setErrors(errs)
-    setImporting(false)
-    setStep('done')
   }
 
-  const validCount   = guests.filter(g => g.valid).length
   const invalidCount = guests.filter(g => !g.valid).length
 
   return (
@@ -173,7 +166,7 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
         justifyContent: 'center',
         padding:        '24px',
       }}
-      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      onClick={e => { if (!importing && e.target === e.currentTarget) onClose() }}
     >
       <div style={{
         width:         '100%',
@@ -205,7 +198,7 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
             </p>
           </div>
           <button
-            onClick={onClose}
+            disabled={importing} onClick={onClose}
             style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer' }}
           >
             <X size={20} />
@@ -334,6 +327,13 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
           {/* ── STEP 2 : Preview ── */}
           {step === 'preview' && (
             <div>
+              {overLimit && (
+                <p role="alert" style={{ color: '#ffc4a8', marginBottom: 16 }}>
+                  Ce fichier contient {validCount} invitations valides. Nombre encore autorisé pour ce mariage : {remaining}.
+                  Réduisez la liste ou contactez AlmightyService. Aucune ligne ne sera importée.
+                </p>
+              )}
+              {errors.map(message => <p role="alert" key={message} style={{ color: '#ffc4a8', marginBottom: 16 }}>{message}</p>)}
               <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
                 <div style={{ padding: '12px 16px', background: 'rgba(90,138,106,0.1)', border: '1px solid rgba(90,138,106,0.2)', borderRadius: '10px' }}>
                   <p style={{ color: '#7EC89A', fontFamily: 'var(--font-display)', fontSize: '1.4rem', lineHeight: 1 }}>{validCount}</p>
@@ -409,19 +409,8 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
                 {imported} invité{imported > 1 ? 's' : ''} importé{imported > 1 ? 's' : ''} avec succès
               </p>
               <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.82rem', marginBottom: '16px' }}>
-                Chaque invité a reçu un lien d&apos;invitation unique
+                Un lien unique a été créé pour chaque invitation.
               </p>
-              {errors.length > 0 && (
-                <div style={{ padding: '14px', background: 'rgba(184,80,96,0.08)', borderRadius: '12px', textAlign: 'left', marginTop: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                    <AlertTriangle size={14} color="#E89AA6" />
-                    <p style={{ color: '#E89AA6', fontSize: '0.82rem' }}>{errors.length} erreur{errors.length > 1 ? 's' : ''}</p>
-                  </div>
-                  {errors.slice(0, 3).map((e, i) => (
-                    <p key={i} style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.75rem', marginTop: '4px' }}>{e}</p>
-                  ))}
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -436,7 +425,7 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
         }}>
           {step === 'upload' && (
             <button
-              onClick={onClose}
+              disabled={importing} onClick={onClose}
               style={{ padding: '12px 24px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '0.82rem' }}
             >
               Annuler
@@ -446,14 +435,14 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
           {step === 'preview' && (
             <>
               <button
-                onClick={() => setStep('upload')}
+                disabled={importing} onClick={() => setStep('upload')}
                 style={{ padding: '12px 24px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '0.82rem' }}
               >
                 ← Retour
               </button>
               <button
                 onClick={handleImport}
-                disabled={importing || validCount === 0}
+                disabled={importing || overLimit || validCount === 0}
                 style={{
                   display:      'flex',
                   alignItems:   'center',
@@ -466,7 +455,7 @@ export default function ImportGuestsModal({ eventId, tables, onClose, onSuccess 
                   fontSize:     '0.88rem',
                   fontWeight:   500,
                   cursor:       importing ? 'not-allowed' : 'pointer',
-                  opacity:      validCount === 0 ? 0.4 : 1,
+                  opacity:      overLimit || validCount === 0 ? 0.4 : 1,
                 }}
               >
                 {importing
