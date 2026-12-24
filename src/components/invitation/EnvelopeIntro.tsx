@@ -35,6 +35,10 @@ export default function EnvelopeIntro({
   const [phase, setPhase] = useState<'idle' | 'open' | 'rise' | 'fadeout'>('idle')
 
   useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      onComplete()
+      return
+    }
     // Phase 1 — apparition enveloppe
     const t1 = setTimeout(() => setPhase('open'),    800)
     // Phase 2 — ouverture rabat
@@ -259,17 +263,17 @@ export default function EnvelopeIntro({
         @keyframes particle0 {
           0%   { opacity: 0; transform: translate(0, 0) scale(1); }
           20%  { opacity: 0.8; }
-          100% { opacity: 0; transform: translate(${Math.random() > 0.5 ? '' : '-'}${30 + Math.floor(Math.random() * 60)}px, -${40 + Math.floor(Math.random() *80)}px) scale(0); }
+          100% { opacity: 0; transform: translate(62px, -94px) scale(0); }
         }
         @keyframes particle1 {
           0%   { opacity: 0; transform: translate(0, 0) scale(1); }
           20%  { opacity: 0.6; }
-          100% { opacity: 0; transform: translate(${Math.random() > 0.5 ? '' : '-'}${20 + Math.floor(Math.random() * 50)}px, -${30 + Math.floor(Math.random() *70)}px) scale(0); }
+          100% { opacity: 0; transform: translate(-42px, -78px) scale(0); }
         }
         @keyframes particle2 {
           0%   { opacity: 0; transform: translate(0, 0) scale(1); }
           20%  { opacity: 0.9; }
-          100% { opacity: 0; transform: translate(${Math.random() > 0.5 ? '' : '-'}${40 + Math.floor(Math.random() * 40)}px, -${50 + Math.floor(Math.random() *60)}px) scale(0); }
+          100% { opacity: 0; transform: translate(-69px, -86px) scale(0); }
         }
       `}</style>
     </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import AnimatedInvitation from '@/components/invitation/AnimatedInvitation'
 import EnvelopeIntro from '@/components/invitation/EnvelopeIntro'
 import FloralIntro from '@/components/invitation/FloralIntro'
@@ -35,6 +35,7 @@ interface Props {
 
 export default function InvitationWrapper({ event, guest }: Props) {
   const [introDone, setIntroDone] = useState(false)
+  const completeIntro = useCallback(() => setIntroDone(true), [])
   const [started, setStarted]     = useState(false)
   const audioRef                  = useRef<HTMLAudioElement | null>(null)
 
@@ -49,10 +50,10 @@ export default function InvitationWrapper({ event, guest }: Props) {
 
     const audio       = new Audio()
     audio.crossOrigin = 'anonymous'
+    audio.preload     = 'none'
     audio.src         = event.musicUrl
     audio.loop        = true
     audio.volume      = (event.musicVolume ?? 30) / 100
-    audio.preload     = 'auto'
     audioRef.current  = audio
 
     return () => { audio.pause(); audio.src = '' }
@@ -65,7 +66,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
     const handler = () => {
       const audio = audioRef.current
       if (!audio) return
-      audio.play()
+      void audio.play()
         .then(() => setStarted(true))
         .catch(err => console.error('Audio play failed:', err))
     }
@@ -212,6 +213,21 @@ export default function InvitationWrapper({ event, guest }: Props) {
 
   return (
     <>
+      {!introDone && (
+        <a href="?simple=1" style={{
+          position: 'fixed', bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+          left: '50%', transform: 'translateX(-50%)', zIndex: 10002, whiteSpace: 'nowrap',
+          fontSize: 14, padding: '12px 18px', color: '#fff', background: '#17130fef',
+          borderRadius: 24, textDecoration: 'underline',
+        }}>Ouvrir la version légère</a>
+      )}
+      {!introDone && event.presentationStyle !== 'floral' && (
+        <button type="button" onClick={completeIntro} style={{
+          position: 'fixed', top: 'calc(12px + env(safe-area-inset-top, 0px))', right: 14,
+          zIndex: 10001, color: '#fff', background: '#17130fed', padding: '12px 18px',
+          borderRadius: 24, border: '1px solid #bcaa88', cursor: 'pointer',
+        }}>Passer l’animation</button>
+      )}
       {/* Animation d'ouverture */}
       {!introDone && (
         event.presentationStyle === 'floral' ? <FloralIntro
@@ -223,7 +239,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
           photoUrl={event.galleryImages[0] || event.backgroundImageUrl || null}
           showCouple={event.envelopeShowCouple}
           showBranding={event.showBranding}
-          onComplete={() => setIntroDone(true)}
+          onComplete={completeIntro}
         /> : <EnvelopeIntro
           groomName={event.groomName}
           brideName={event.brideName}
@@ -235,7 +251,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
           envelopeMessage={event.envelopeMessage}
           showCouple={event.envelopeShowCouple}
           showBranding={event.showBranding}
-          onComplete={() => setIntroDone(true)}
+          onComplete={completeIntro}
         />
       )}
 

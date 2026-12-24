@@ -1,3 +1,5 @@
+import { parseEventDate } from '@/lib/date-utils'
+import InvitationError from './error'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getInvitationByToken } from '@/lib/invitation'
@@ -10,7 +12,7 @@ export async function generateMetadata({
   params: Promise<{ token: string }>
 }): Promise<Metadata> {
   const { token } = await params
-  const data      = await getInvitationByToken(token)
+  const data      = await getInvitationByToken(token).catch(() => null)
 
   if (!data) return { title: 'Invitation' }
 
@@ -37,14 +39,41 @@ export async function generateMetadata({
 }
 
 export default async function InvitationPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ simple?: string }>
   params: Promise<{ token: string }>
 }) {
   const { token } = await params
-  const data      = await getInvitationByToken(token)
+  const data      = await getInvitationByToken(token).catch(() => undefined)
+  if (data === undefined) return <InvitationError />
 
   if (!data) notFound()
+
+  // A plain server-rendered view remains usable if scripts or media fail.
+  if ((await searchParams).simple === '1') {
+    const date = parseEventDate(data.eventDate)
+    return (
+      <main lang="fr" style={{ padding: '48px 24px', minHeight: '100vh', color: '#fff8ec', background: '#181510', fontFamily: 'system-ui', lineHeight: 1.65, overflowWrap: 'anywhere' }}>
+        <article style={{ maxWidth: 560, margin: 'auto' }}>
+          <p style={{ color: '#efcc91', letterSpacing: 3 }}>INVITATION</p>
+          <h1 style={{ fontSize: 32, fontFamily: 'Georgia,serif', margin: '12px 0 24px' }}>{data.groomName} &amp; {data.brideName}</h1>
+          <strong>{data.guestFullName}</strong>
+          {data.sectionsOrder.includes('card') && <p style={{ whiteSpace: 'pre-line', marginTop: 14 }}>{data.invitationText}</p>}
+          <h2 style={{ color: '#efcc91', marginTop: 26 }}>{date.fullLong} à {date.time}</h2>
+          <p>{data.venueName}</p><p>{data.venueAddress}</p>
+          {data.sectionsOrder.includes('card') && data.programItems.map((item, i) => (
+            <p key={i} style={{ marginTop: 10 }}>{item.time} · {item.description}</p>
+          ))}
+          {data.sectionsOrder.includes('dresscode') && data.dressCode && <p style={{ marginTop: 18 }}>Tenue · {data.dressCode}</p>}
+          {data.sectionsOrder.includes('rsvp') && (
+            <p style={{ marginTop: 28 }}>{data.rsvpStatus === 'confirmed' ? 'Présence confirmée' : data.rsvpStatus === 'declined' ? 'Invitation déclinée' : 'Pour répondre, ouvrez l’invitation complète et utilisez la rubrique RSVP.'}</p>
+          )}
+          <a href="?simple=0" style={{ display: 'inline-block', padding: '12px 18px', background: '#efd29c', color: '#181510', borderRadius: 25, marginTop: 20 }}>Ouvrir l’invitation complète</a>
+        </article>
+      </main>
+    )
+  }
 
   const event: EventData = {
     presentationStyle: data.presentationStyle,
