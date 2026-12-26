@@ -1,4 +1,3 @@
-import { cache } from 'react'
 import { cleanGenres } from '@/lib/reception'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createClient } from '@/lib/supabase/server'
@@ -67,48 +66,49 @@ function resolveSections(raw: unknown): string[] {
   return DEFAULT_SECTIONS
 }
 
-async function loadInvitation(
+export async function getInvitationByToken(
   token: string
 ): Promise<FullInvitationData | null> {
   const supabase = await createClient()
   const db       = supabase as any
 
-  const timeout = AbortSignal.timeout(10000)
   const { data: guest, error: guestError } = await db
     .from('guests')
     .select('*')
     .eq('invitation_token', token)
-    .abortSignal(timeout)
-    .maybeSingle()
+    .single()
 
-  if (guestError) throw new Error('Lecture de l’invitation impossible')
-  if (!guest) return null
+  if (guestError || !guest) {
+    console.error('Invité non trouvé pour le token:', token, guestError)
+    return null
+  }
 
   const { data: event, error: eventError } = await db
     .from('events')
     .select('*')
     .eq('id', guest.event_id)
     .eq('status', 'active')
-    .abortSignal(timeout)
-    .maybeSingle()
+    .single()
 
-  if (eventError) throw new Error('Lecture du mariage impossible')
-  if (!event) return null
+  if (eventError || !event) {
+    console.error('Événement non trouvé:', guest.event_id, eventError)
+    return null
+  }
 
-  const [table, rsvpResult, drinksResult, guestbookResult, giftResult] = await Promise.all([
-    guest.table_id
-      ? db.from('guest_tables').select('name').eq('id', guest.table_id).abortSignal(timeout).maybeSingle()
-      : null,
-    db.from('rsvp_responses').select('status').eq('guest_id', guest.id).abortSignal(timeout).maybeSingle(),
-    db.from('drink_selections').select('drink_name').eq('guest_id', guest.id).abortSignal(timeout),
-    db.from('guestbook_entries').select('message').eq('guest_id', guest.id).abortSignal(timeout).maybeSingle(),
-    db.from('gift_choices').select('gift_type').eq('guest_id', guest.id).abortSignal(timeout).maybeSingle(),
-  ])
-  const tableName = table?.data?.name ?? null
-  const { data: rsvp } = rsvpResult
-  const { data: drinks } = drinksResult
-  const { data: guestbook } = guestbookResult
-  const { data: gift } = giftResult
+  let tableName: string | null = null
+  if (guest.table_id) {
+    const { data: table } = await db
+      .from('guest_tables')
+      .select('name')
+      .eq('id', guest.table_id)
+      .single()
+    tableName = table?.name ?? null
+  }
+
+  const { data: rsvp }      = await db.from('rsvp_responses').select('status').eq('guest_id', guest.id).single()
+  const { data: drinks }    = await db.from('drink_selections').select('drink_name').eq('guest_id', guest.id)
+  const { data: guestbook } = await db.from('guestbook_entries').select('message').eq('guest_id', guest.id).single()
+  const { data: gift }      = await db.from('gift_choices').select('gift_type').eq('guest_id', guest.id).single()
 
   const rawDrinks = event.drink_options_json
   const drinkOptions: DrinkCategory[] = Array.isArray(rawDrinks)
@@ -130,12 +130,12 @@ async function loadInvitation(
     venueLat:            Number(event.venue_lat),
     venueLng:            Number(event.venue_lng),
     backgroundImageUrl:  event.background_image_url,
-    invitationText:      event.invitation_text ?? '',
+    invitationText:      event.invitation_text,
     heroMessage:         event.hero_message || null,
     envelopeMessage:     event.envelope_message || null,
     envelopeShowCouple:  event.envelope_show_couple ?? true,
     showBranding:        event.show_branding ?? true,
-    programItems:        Array.isArray(event.program_json) ? event.program_json : [],
+    programItems:        event.program_json as ProgramItem[],
     rsvpDeadline:        event.rsvp_deadline,
     drinkOptions,
     themeColor:          event.theme_color_primary   ?? '#C9A96E',
@@ -168,6 +168,3 @@ async function loadInvitation(
     giftChoice:          (gift?.gift_type ?? null) as 'envelope' | 'present' | null,
   }
 }
-
-// Reuse the lookup for metadata and the page only within this request.
-export const getInvitationByToken = cache(loadInvitation)

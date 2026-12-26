@@ -31,23 +31,12 @@ const Divider = () => (
 interface Props {
   event: EventData
   guest: GuestData
-  direct: boolean
-  children: React.ReactNode
 }
 
-export default function InvitationWrapper({ event, guest, direct, children }: Props) {
+export default function InvitationWrapper({ event, guest }: Props) {
   const [introDone, setIntroDone] = useState(false)
+  // Un changement d'état audio ne doit pas relancer les minuteries de l'intro.
   const completeIntro = useCallback(() => setIntroDone(true), [])
-  useEffect(() => {
-    if (direct || window.location.hash === '#invitation-details') {
-      completeIntro()
-      return
-    }
-    // A second path independent of the intro component and of audio playback.
-    const timer = window.setTimeout(completeIntro, event.presentationStyle === 'floral' ? 11000 : 6000)
-    return () => window.clearTimeout(timer)
-  }, [completeIntro, direct, event.presentationStyle])
-
   const [started, setStarted]     = useState(false)
   const audioRef                  = useRef<HTMLAudioElement | null>(null)
 
@@ -62,10 +51,10 @@ export default function InvitationWrapper({ event, guest, direct, children }: Pr
 
     const audio       = new Audio()
     audio.crossOrigin = 'anonymous'
-    audio.preload     = 'none'
     audio.src         = event.musicUrl
     audio.loop        = true
     audio.volume      = (event.musicVolume ?? 30) / 100
+    audio.preload     = 'auto'
     audioRef.current  = audio
 
     return () => { audio.pause(); audio.src = '' }
@@ -78,7 +67,7 @@ export default function InvitationWrapper({ event, guest, direct, children }: Pr
     const handler = () => {
       const audio = audioRef.current
       if (!audio) return
-      void audio.play()
+      audio.play()
         .then(() => setStarted(true))
         .catch(err => console.error('Audio play failed:', err))
     }
@@ -225,29 +214,6 @@ export default function InvitationWrapper({ event, guest, direct, children }: Pr
 
   return (
     <>
-      {!introDone && (
-        <>
-          <style>{`
-            #invitation-details {
-              position: fixed; inset: 0; overflow-y: auto; z-index: 10005;
-              background: #181510; overscroll-behavior: contain;
-              animation: wait-for-invitation 1ms ${event.presentationStyle === 'floral' ? '11s' : '6s'} backwards;
-            }
-            #invitation-details:target { animation: none; visibility: visible; }
-            @keyframes wait-for-invitation {
-              from { visibility: hidden; }
-              to { visibility: visible; }
-            }
-          `}</style>
-          <div id="invitation-details" tabIndex={-1}>{children}</div>
-          <a href="#invitation-details" onClick={e => { e.preventDefault(); completeIntro() }} style={{
-          position: 'fixed', bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
-          left: '50%', transform: 'translateX(-50%)', zIndex: 10002, whiteSpace: 'nowrap',
-          fontSize: 14, padding: '12px 18px', color: '#fff', background: '#17130fef',
-          borderRadius: 24, textDecoration: 'underline',
-          }}>Voir l’invitation sans animation</a>
-        </>
-      )}
       {/* Animation d'ouverture */}
       {!introDone && (
         event.presentationStyle === 'floral' ? <FloralIntro
