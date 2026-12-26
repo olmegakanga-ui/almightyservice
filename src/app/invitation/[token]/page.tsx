@@ -41,7 +41,7 @@ export async function generateMetadata({
 export default async function InvitationPage({
   params, searchParams,
 }: {
-  searchParams: Promise<{ simple?: string }>
+  searchParams: Promise<{ simple?: string; direct?: string }>
   params: Promise<{ token: string }>
 }) {
   const { token } = await params
@@ -51,10 +51,10 @@ export default async function InvitationPage({
   if (!data) notFound()
 
   // A plain server-rendered view remains usable if scripts or media fail.
-  if ((await searchParams).simple === '1') {
-    const date = parseEventDate(data.eventDate)
-    return (
-      <main lang="fr" style={{ padding: '48px 24px', minHeight: '100vh', color: '#fff8ec', background: '#181510', fontFamily: 'system-ui', lineHeight: 1.65, overflowWrap: 'anywhere' }}>
+  const options = await searchParams
+  const date = parseEventDate(data.eventDate)
+  const summary = (
+      <div lang="fr" style={{ padding: '48px 24px', minHeight: '100vh', color: '#fff8ec', background: '#181510', fontFamily: 'system-ui', lineHeight: 1.65, overflowWrap: 'anywhere' }}>
         <article style={{ maxWidth: 560, margin: 'auto' }}>
           <p style={{ color: '#efcc91', letterSpacing: 3 }}>INVITATION</p>
           <h1 style={{ fontSize: 32, fontFamily: 'Georgia,serif', margin: '12px 0 24px' }}>{data.groomName} &amp; {data.brideName}</h1>
@@ -69,11 +69,11 @@ export default async function InvitationPage({
           {data.sectionsOrder.includes('rsvp') && (
             <p style={{ marginTop: 28 }}>{data.rsvpStatus === 'confirmed' ? 'Présence confirmée' : data.rsvpStatus === 'declined' ? 'Invitation déclinée' : 'Pour répondre, ouvrez l’invitation complète et utilisez la rubrique RSVP.'}</p>
           )}
-          <a href="?simple=0" style={{ display: 'inline-block', padding: '12px 18px', background: '#efd29c', color: '#181510', borderRadius: 25, marginTop: 20 }}>Ouvrir l’invitation complète</a>
+          <a href="?direct=1" style={{ display: 'inline-block', padding: '12px 18px', background: '#efd29c', color: '#181510', borderRadius: 25, marginTop: 20 }}>Ouvrir l’invitation complète</a>
         </article>
-      </main>
-    )
-  }
+      </div>
+  )
+  if (options.simple === '1') return <main>{summary}</main>
 
   const event: EventData = {
     presentationStyle: data.presentationStyle,
@@ -127,5 +127,9 @@ export default async function InvitationPage({
     giftChoice:       data.giftChoice,
   }
 
-  return <InvitationWrapper event={event} guest={guest} />
+  return (
+    <InvitationWrapper event={event} guest={guest} direct={options.direct === '1'}>
+      {summary}
+    </InvitationWrapper>
+  )
 }

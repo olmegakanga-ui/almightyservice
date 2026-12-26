@@ -31,11 +31,23 @@ const Divider = () => (
 interface Props {
   event: EventData
   guest: GuestData
+  direct: boolean
+  children: React.ReactNode
 }
 
-export default function InvitationWrapper({ event, guest }: Props) {
+export default function InvitationWrapper({ event, guest, direct, children }: Props) {
   const [introDone, setIntroDone] = useState(false)
   const completeIntro = useCallback(() => setIntroDone(true), [])
+  useEffect(() => {
+    if (direct || window.location.hash === '#invitation-details') {
+      completeIntro()
+      return
+    }
+    // A second path independent of the intro component and of audio playback.
+    const timer = window.setTimeout(completeIntro, event.presentationStyle === 'floral' ? 11000 : 6000)
+    return () => window.clearTimeout(timer)
+  }, [completeIntro, direct, event.presentationStyle])
+
   const [started, setStarted]     = useState(false)
   const audioRef                  = useRef<HTMLAudioElement | null>(null)
 
@@ -214,19 +226,27 @@ export default function InvitationWrapper({ event, guest }: Props) {
   return (
     <>
       {!introDone && (
-        <a href="?simple=1" style={{
+        <>
+          <style>{`
+            #invitation-details {
+              position: fixed; inset: 0; overflow-y: auto; z-index: 10005;
+              background: #181510; overscroll-behavior: contain;
+              animation: wait-for-invitation 1ms ${event.presentationStyle === 'floral' ? '11s' : '6s'} backwards;
+            }
+            #invitation-details:target { animation: none; visibility: visible; }
+            @keyframes wait-for-invitation {
+              from { visibility: hidden; }
+              to { visibility: visible; }
+            }
+          `}</style>
+          <div id="invitation-details" tabIndex={-1}>{children}</div>
+          <a href="#invitation-details" onClick={e => { e.preventDefault(); completeIntro() }} style={{
           position: 'fixed', bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
           left: '50%', transform: 'translateX(-50%)', zIndex: 10002, whiteSpace: 'nowrap',
           fontSize: 14, padding: '12px 18px', color: '#fff', background: '#17130fef',
           borderRadius: 24, textDecoration: 'underline',
-        }}>Ouvrir la version légère</a>
-      )}
-      {!introDone && event.presentationStyle !== 'floral' && (
-        <button type="button" onClick={completeIntro} style={{
-          position: 'fixed', top: 'calc(12px + env(safe-area-inset-top, 0px))', right: 14,
-          zIndex: 10001, color: '#fff', background: '#17130fed', padding: '12px 18px',
-          borderRadius: 24, border: '1px solid #bcaa88', cursor: 'pointer',
-        }}>Passer l’animation</button>
+          }}>Voir l’invitation sans animation</a>
+        </>
       )}
       {/* Animation d'ouverture */}
       {!introDone && (
