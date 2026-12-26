@@ -255,7 +255,8 @@ export default function EnvelopeIntro({
         </div>
       )}
 
-      <style>{`
+      {/* Générer les trajectoires aléatoires uniquement avec les particules, après hydratation. */}
+      {(phase === 'rise' || phase === 'fadeout') && <style>{`
         @keyframes particle0 {
           0%   { opacity: 0; transform: translate(0, 0) scale(1); }
           20%  { opacity: 0.8; }
@@ -271,7 +272,7 @@ export default function EnvelopeIntro({
           20%  { opacity: 0.9; }
           100% { opacity: 0; transform: translate(${Math.random() > 0.5 ? '' : '-'}${40 + Math.floor(Math.random() * 40)}px, -${50 + Math.floor(Math.random() *60)}px) scale(0); }
         }
-      `}</style>
+      `}</style>}
     </div>
   )
 }

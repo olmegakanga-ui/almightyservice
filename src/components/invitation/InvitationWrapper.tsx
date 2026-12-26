@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import AnimatedInvitation from '@/components/invitation/AnimatedInvitation'
 import EnvelopeIntro from '@/components/invitation/EnvelopeIntro'
 import FloralIntro from '@/components/invitation/FloralIntro'
@@ -35,6 +35,8 @@ interface Props {
 
 export default function InvitationWrapper({ event, guest }: Props) {
   const [introDone, setIntroDone] = useState(false)
+  // Un changement d'état audio ne doit pas relancer les minuteries de l'intro.
+  const completeIntro = useCallback(() => setIntroDone(true), [])
   const [started, setStarted]     = useState(false)
   const audioRef                  = useRef<HTMLAudioElement | null>(null)
 
@@ -223,7 +225,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
           photoUrl={event.galleryImages[0] || event.backgroundImageUrl || null}
           showCouple={event.envelopeShowCouple}
           showBranding={event.showBranding}
-          onComplete={() => setIntroDone(true)}
+          onComplete={completeIntro}
         /> : <EnvelopeIntro
           groomName={event.groomName}
           brideName={event.brideName}
@@ -235,7 +237,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
           envelopeMessage={event.envelopeMessage}
           showCouple={event.envelopeShowCouple}
           showBranding={event.showBranding}
-          onComplete={() => setIntroDone(true)}
+          onComplete={completeIntro}
         />
       )}
 
