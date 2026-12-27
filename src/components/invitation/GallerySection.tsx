@@ -57,7 +57,7 @@ export default function GallerySection({ images, groomName, brideName }: Props) 
 
   return (
     <section ref={sectionRef} style={{ padding: '100px 0', position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'rgba(0,0,0,0.3)', pointerEvents: 'none' }} />
 
       <div style={{ position: 'relative', zIndex: 1 }}>
 
@@ -161,7 +161,7 @@ export default function GallerySection({ images, groomName, brideName }: Props) 
           onClick={() => setLightbox(null)}
           style={{
             position:       'fixed',
-            inset:          0,
+            top: 0, right: 0, bottom: 0, left: 0,
             zIndex:         2000,
             background:     'rgba(0,0,0,0.94)',
             display:        'flex',

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { eventInstant } from '@/lib/date-utils'
 
 interface Props {
   eventDate: string
@@ -17,13 +18,13 @@ interface TimeLeft {
 
 function calculateTimeLeft(targetDate: string): TimeLeft {
   const now = new Date().getTime()
-  const target = new Date(targetDate).getTime()
+  const target = eventInstant(targetDate).getTime()
   const diff = target - now
 
   if (diff <= 0) {
     const todayStart = new Date()
     todayStart.setHours(0, 0, 0, 0)
-    const targetStart = new Date(targetDate)
+    const targetStart = eventInstant(targetDate)
     targetStart.setHours(0, 0, 0, 0)
     const isToday = todayStart.getTime() === targetStart.getTime()
     return { days: 0, hours: 0, minutes: 0, seconds: 0, isToday, isPast: !isToday }

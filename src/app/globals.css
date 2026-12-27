@@ -335,3 +335,63 @@ select optgroup {
 .numbered-invitation .invitation-section-number::before {
   content: counter(invitation-section, decimal-leading-zero);
 }
+
+
+/* ─── SECOURS INVITATION (JavaScript non chargé) — voir lib/invitation-rescue.ts ─── */
+[data-invite-rescue] [data-invite-intro] { display: none !important; }
+[data-invite-shown] { opacity: 1 !important; }
+[data-invite-shown="move"] { transform: none !important; }
+#invite-rescue-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  background: #faf7f2;
+  color: #231e1c;
+  font: 400 0.9375rem/1.4 var(--font-body);
+}
+#invite-rescue-bar button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #231e1c;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ─── ANCIENS IPHONE (avant iOS 15.4) ───
+   Ils ignorent les blocs @layer, donc toutes les classes Tailwind. On répète
+   ici, hors @layer et à l'identique, celles de l'en-tête de l'invitation. */
+[data-invite-hero] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+[data-invite-hero] .absolute { position: absolute; }
+[data-invite-hero] .relative { position: relative; }
+[data-invite-hero] .left-0 { left: 0; }
+[data-invite-hero] .right-0 { right: 0; }
+[data-invite-hero] .top-0 { top: 0; }
+[data-invite-hero] .bottom-0 { bottom: 0; }
+[data-invite-hero] .top-10 { top: 40px; }
+[data-invite-hero] .left-1\/2 { left: 50%; }
+[data-invite-hero] .z-10 { z-index: 10; }
+[data-invite-hero] .z-20 { z-index: 20; }
+[data-invite-hero] .pointer-events-none { pointer-events: none; }
+[data-invite-hero] .text-center { text-align: center; }
+[data-invite-hero] .max-w-4xl { max-width: 896px; }
+[data-invite-hero] .w-full { width: 100%; }
+[data-invite-hero] .mx-auto { margin-left: auto; margin-right: auto; }
+[data-invite-hero] .mb-10 { margin-bottom: 40px; }
+[data-invite-hero] .mb-12 { margin-bottom: 48px; }

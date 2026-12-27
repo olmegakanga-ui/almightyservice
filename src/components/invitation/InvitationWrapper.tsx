@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import AnimatedInvitation from '@/components/invitation/AnimatedInvitation'
 import EnvelopeIntro from '@/components/invitation/EnvelopeIntro'
 import FloralIntro from '@/components/invitation/FloralIntro'
+import { mixColor } from '@/lib/color'
+import { markInvitationReady } from '@/lib/invitation-rescue'
 import { EventData, GuestData } from '@/types/invitation'
 import HeroSection from '@/components/invitation/HeroSection'
 import FloralHeroSection from '@/components/invitation/FloralHeroSection'
@@ -45,6 +47,13 @@ export default function InvitationWrapper({ event, guest }: Props) {
   const goldBorder = goldColor + '40'
   const goldSubtle = goldColor + '15'
 
+  useEffect(() => {
+    const rescued = markInvitationReady()
+    if (!rescued) return
+    const timer = setTimeout(completeIntro, 0)
+    return () => clearTimeout(timer)
+  }, [completeIntro])
+
   // ── Initialiser l'audio ───────────────────────────────────
   useEffect(() => {
     if (!event.musicUrl) return
@@ -54,7 +63,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
     audio.src         = event.musicUrl
     audio.loop        = true
     audio.volume      = (event.musicVolume ?? 30) / 100
-    audio.preload     = 'auto'
+    audio.preload     = 'none' // ne consomme le forfait qu'une fois la musique lancée
     audioRef.current  = audio
 
     return () => { audio.pause(); audio.src = '' }
@@ -246,7 +255,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
         aria-hidden
         style={{
           position:           'fixed',
-          inset:              0,
+          top: 0, right: 0, bottom: 0, left: 0,
           zIndex:             0,
           backgroundImage:    event.presentationStyle === 'floral'
             ? "url('/images/floral-invitation-v2.webp')"
@@ -258,11 +267,11 @@ export default function InvitationWrapper({ event, guest }: Props) {
       >
         <div style={{
           position:   'absolute',
-          inset:      0,
+          top: 0, right: 0, bottom: 0, left: 0,
           background: event.presentationStyle === 'floral' ? 'rgba(248,226,218,.68)' : `linear-gradient(160deg,
-                        color-mix(in srgb, ${goldColor} 26%, rgba(0,0,0,0.80)) 0%,
-                        color-mix(in srgb, ${goldLight} 22%, rgba(0,0,0,0.62)) 50%,
-                        color-mix(in srgb, ${goldColor} 28%, rgba(0,0,0,0.84)) 100%)`,
+                        ${mixColor(goldColor, 26, '#000000', 0.80)} 0%,
+                        ${mixColor(goldLight, 22, '#000000', 0.62)} 50%,
+                        ${mixColor(goldColor, 28, '#000000', 0.84)} 100%)`,
         }} />
       </div>
 
@@ -270,11 +279,12 @@ export default function InvitationWrapper({ event, guest }: Props) {
       <div
         aria-hidden
         className={event.presentationStyle === 'floral' ? '' : 'grain-overlay'}
-        style={{ position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none' }}
+        style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1, pointerEvents: 'none' }}
       />
 
       {/* Contenu */}
       <main
+        data-invite-content
         className={[numbering, event.presentationStyle === 'floral' ? 'floral-theme' : ''].filter(Boolean).join(' ')}
         style={{
           position:   'relative',

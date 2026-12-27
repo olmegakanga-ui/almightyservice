@@ -35,5 +35,12 @@
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome 80",
+    "edge 80",
+    "firefox 78",
+    "safari 12",
+    "ios_saf 12"
+  ]
 }

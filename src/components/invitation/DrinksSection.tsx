@@ -21,6 +21,7 @@ export default function DrinksSection({
 }: Props) {
   const [selected, setSelected] = useState<string[]>(initialSelected)
   const [saving, setSaving]     = useState(false)
+  const [failed, setFailed]     = useState(false)
   const sectionRef              = useRef<HTMLElement>(null)
   const [visible, setVisible]   = useState(false)
 
@@ -35,7 +36,9 @@ export default function DrinksSection({
     return () => obs.disconnect()
   }, [])
 
-  const toggle = async (drink: string, category: string) => {
+  const toggle = async (drink: string) => {
+    if (saving) return
+    const previous = selected
     let next: string[]
     if (selected.includes(drink)) {
       next = selected.filter(d => d !== drink)
@@ -46,18 +49,25 @@ export default function DrinksSection({
     setSelected(next)
 
     setSaving(true)
+    setFailed(false)
     try {
-      await fetch('/api/drinks', {
+      const res = await fetch('/api/drinks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           guestId,
           eventId,
-          drinks: next.map(name => ({ name, category })),
+          drinks: next.map(name => ({
+            name,
+            category: categories.find(c => c.drinks.includes(name))?.categoryName ?? '',
+          })),
         }),
       })
+      if (!res.ok) throw new Error('Réponse ' + res.status)
     } catch (err) {
       console.error('Erreur sauvegarde boissons:', err)
+      setSelected(previous)
+      setFailed(true)
     } finally {
       setSaving(false)
     }
@@ -102,6 +112,11 @@ export default function DrinksSection({
               </span>
             )}
           </p>
+          {failed && (
+            <p role="alert" style={{ color: '#fca5a5', fontSize: '0.9rem', marginTop: '12px' }}>
+              Votre choix n&apos;a pas été enregistré. Vérifiez votre connexion et réessayez.
+            </p>
+          )}
         </div>
 
         {categories.map((cat, ci) => (
@@ -136,7 +151,7 @@ export default function DrinksSection({
                 return (
                   <button
                     key={di}
-                    onClick={() => toggle(drink, cat.categoryName)}
+                    onClick={() => toggle(drink)}
                     disabled={isDisabled}
                     style={{
                       display:      'flex',

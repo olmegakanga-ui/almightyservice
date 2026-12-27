@@ -67,9 +67,9 @@ export default function AnimatedInvitation({ event, children }: { event: EventDa
       .animated-invitation { min-height:100svh; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; }
       .animated-invitation > div:not(.animated-stage) { width:min(100%,720px); }
       .animated-stage { position:relative; width:min(100%,calc(100svh * .5625)); container-type:inline-size; height:100svh; min-height:540px; overflow:hidden; isolation:isolate; background:var(--card); }
-      .animated-flowers { position:absolute; inset:0; background:url('/images/floral-invitation-v2.webp') center/cover; filter:grayscale(1); mix-blend-mode:luminosity; opacity:.32; }
-      .animated-wash { position:absolute; inset:0; background:linear-gradient(90deg,transparent,var(--card) 35%,var(--card) 65%,transparent); opacity:.42; }
-      .animated-border-flowers { position:absolute; inset:0; z-index:4; pointer-events:none; }
+      .animated-flowers { position:absolute; top:0; right:0; bottom:0; left:0; background:url('/images/floral-invitation-v2.webp') center/cover; filter:grayscale(1); mix-blend-mode:luminosity; opacity:.32; }
+      .animated-wash { position:absolute; top:0; right:0; bottom:0; left:0; background:linear-gradient(90deg,transparent,var(--card) 35%,var(--card) 65%,transparent); opacity:.42; }
+      .animated-border-flowers { position:absolute; top:0; right:0; bottom:0; left:0; z-index:4; pointer-events:none; }
       .border-bouquet { position:absolute; width:57%; aspect-ratio:1; filter:drop-shadow(0 4px 5px #0003); }
       .border-bouquet img { width:100%; height:100%; object-fit:contain; }
       .corner-top { right:-17%; top:-8%; transform:scale(.65) rotate(-6deg); transform-origin:85% 15%; }
@@ -78,7 +78,7 @@ export default function AnimatedInvitation({ event, children }: { event: EventDa
       .animated-invitation:not(.phase-0) .corner-bottom { animation:corner-bottom-bloom 4.5s cubic-bezier(.22,.6,.25,1) .2s both; }
       @keyframes corner-top-bloom { 0% { transform:scale(.65) rotate(-6deg); } 55% { transform:translate(-5%,7%) scale(1.03) rotate(2deg); } 100% { transform:translate(-2%,3%) scale(1) rotate(0deg); } }
       @keyframes corner-bottom-bloom { 0% { transform:rotate(180deg) scale(.65); } 55% { transform:translate(5%,-7%) rotate(181deg) scale(1.02); } 100% { transform:translate(2%,-3%) rotate(180deg) scale(1); } }
-      .animated-scene { position:absolute; inset:0; opacity:0; visibility:hidden; transform:translateY(12px); transition:opacity .9s ease,transform 1.2s ease,visibility .9s; text-align:center; padding:10% 9%; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow-y:auto; }
+      .animated-scene { position:absolute; top:0; right:0; bottom:0; left:0; opacity:0; visibility:hidden; transform:translateY(12px); transition:opacity .9s ease,transform 1.2s ease,visibility .9s; text-align:center; padding:10% 9%; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow-y:auto; }
       .animated-scene.visible { opacity:1; visibility:visible; transform:translateY(0); }
       .animated-copy { width:100%; max-width:440px; overflow-wrap:anywhere; }
       .animated-eyebrow { font:400 12px/1.7 var(--font-body,Arial),sans-serif; letter-spacing:.24em; text-transform:uppercase; }

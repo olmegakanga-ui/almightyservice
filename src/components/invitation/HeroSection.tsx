@@ -27,6 +27,7 @@ export default function HeroSection({ event, guest }: Props) {
 
   return (
     <section
+      data-invite-hero
       className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
       style={{ padding: '0 20px' }}
     >

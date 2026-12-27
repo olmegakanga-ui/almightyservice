@@ -6,6 +6,7 @@ import '@fontsource-variable/eb-garamond/wght.css'
 import '@fontsource-variable/eb-garamond/wght-italic.css'
 import '@fontsource/great-vibes/400.css'
 import './globals.css'
+import { LEGACY_POLYFILLS_SCRIPT } from '@/lib/legacy-polyfills'
 
 export const metadata: Metadata = {
   title: 'AlmightyService — Invitation',
@@ -19,6 +20,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LEGACY_POLYFILLS_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   )

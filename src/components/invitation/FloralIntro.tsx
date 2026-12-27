@@ -38,7 +38,7 @@ export default function FloralIntro({
   }, [onComplete])
 
   return (
-    <div className={`floral-intro phase-${phase}`} role="dialog" aria-label="Ouverture de l'invitation">
+    <div data-invite-intro className={`floral-intro phase-${phase}`} role="dialog" aria-label="Ouverture de l'invitation">
       <div className="floral-cover" aria-hidden="true">
         <div className="floral-envelope-paper" />
         <div className="floral-flap">
@@ -77,9 +77,9 @@ export default function FloralIntro({
       {showBranding && <span className="floral-brand">AlmightyService</span>}
       <button type="button" className="floral-skip" onClick={onComplete}>Passer</button>
       <style>{`
-        .floral-intro { position:fixed; inset:0; z-index:9999; overflow:hidden; background:#edc9c2; color:#765b5a; transition:opacity .7s ease; }
+        .floral-intro { position:fixed; top:0; right:0; bottom:0; left:0; z-index:9999; overflow:hidden; background:#edc9c2; color:#765b5a; transition:opacity .7s ease; }
         .floral-intro.phase-5 { opacity:0; pointer-events:none; }
-        .floral-pages,.floral-page { position:absolute; inset:0; }
+        .floral-pages,.floral-page { position:absolute; top:0; right:0; bottom:0; left:0; }
         .floral-page { display:grid; place-items:center; background:#f4d7ce url('/images/floral-invitation-v2.webp') center/cover no-repeat; text-align:center; padding:18vh 9vw 14vh; opacity:0; transform:scale(1.035); transition:opacity .85s ease,transform 1.7s ease; }
         .phase-0 .floral-page-one,.phase-1 .floral-page-one,.phase-2 .floral-page-one,.phase-3 .floral-page-two,.phase-4 .floral-page-three { opacity:1; transform:scale(1); }
         .floral-page-one .floral-page-center { opacity:0; transform:translateY(12px); transition:opacity 1s ease .45s,transform 1.2s ease .45s; }
@@ -94,11 +94,11 @@ export default function FloralIntro({
         .floral-couple-photo { width:min(58vw,290px); height:min(34vh,315px); margin:22px auto 10px; border:7px solid #fff6f0; border-radius:48% 48% 4px 4px; background-size:cover; background-position:center; box-shadow:0 12px 35px #956b6b55; }
         .floral-date { font:normal clamp(36px,9vw,68px)/1.1 Georgia,serif; margin:38px auto 12px; }
         .floral-venue { font:italic clamp(17px,3vw,24px)/1.45 Georgia,serif; }
-        .floral-cover { position:absolute; inset:0; z-index:3; overflow:hidden; pointer-events:none; }
-        .floral-envelope-paper { position:absolute; inset:0; background:linear-gradient(125deg,#fff0ec 0%,#f5d6d5 50%,#eac3c5 100%); box-shadow:12px 0 26px #8b626b35; transition:transform 1.15s cubic-bezier(.4,0,.2,1); }
-        .floral-envelope-paper:before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px); }
+        .floral-cover { position:absolute; top:0; right:0; bottom:0; left:0; z-index:3; overflow:hidden; pointer-events:none; }
+        .floral-envelope-paper { position:absolute; top:0; right:0; bottom:0; left:0; background:linear-gradient(125deg,#fff0ec 0%,#f5d6d5 50%,#eac3c5 100%); box-shadow:12px 0 26px #8b626b35; transition:transform 1.15s cubic-bezier(.4,0,.2,1); }
+        .floral-envelope-paper:before { content:''; position:absolute; top:0; right:0; bottom:0; left:0; background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px); }
         .floral-flap { position:absolute; top:0; bottom:0; right:0; width:78%; filter:drop-shadow(-8px 9px 10px #77515e45); transition:transform .95s cubic-bezier(.4,0,.2,1); }
-        .floral-flap-paper { position:absolute; inset:0; clip-path:polygon(100% 0,18% 50%,100% 100%); background:linear-gradient(115deg,#fff3ef 0%,#f8dfe0 48%,#eed0d3 100%); }
+        .floral-flap-paper { position:absolute; top:0; right:0; bottom:0; left:0; clip-path:polygon(100% 0,18% 50%,100% 100%); background:linear-gradient(115deg,#fff3ef 0%,#f8dfe0 48%,#eed0d3 100%); }
         .floral-wax { position:absolute; top:calc(50% - 39px); left:calc(18% - 39px); width:78px; height:78px; border-radius:47% 53% 50% 46%; display:grid; place-items:center; background:radial-gradient(circle at 35% 28%,#fff7e9,#e8d4bf 70%,#cba996); border:1px solid #d2b6a0; box-shadow:inset 0 0 0 4px #f2dfc9,inset 0 0 0 5px #c9ab92,2px 5px 10px #81586740; color:#967563; font:italic 27px var(--font-script,Georgia),serif; }
         .floral-wax span { display:flex; align-items:center; gap:2px; text-shadow:0 1px 0 #fff4e4; }
         .floral-wax small { font:italic 13px Georgia,serif; }
