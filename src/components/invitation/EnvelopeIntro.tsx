@@ -61,6 +61,7 @@ export default function EnvelopeIntro({
 
   return (
     <div
+      data-invite-intro
       style={{
         position:       'fixed',
         inset:          0,
@@ -91,6 +92,8 @@ export default function EnvelopeIntro({
         pointerEvents: 'none',
       }} />
 
+      <style>{`@keyframes envelope-in { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: none; } }`}</style>
+
       {/* Logo */}
       {showBranding && (
         <p style={{
@@ -113,9 +116,8 @@ export default function EnvelopeIntro({
         position:   'relative',
         width:      'clamp(280px, 50vw, 420px)',
         zIndex:     2,
-        opacity:    phase === 'idle' ? 0 : 1,
-        transform:  phase === 'idle' ? 'translateY(30px) scale(0.95)' : 'translateY(0) scale(1)',
-        transition: 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1)',
+        // En CSS pur : l'enveloppe apparaît même si le JavaScript tarde.
+        animation:  'envelope-in 0.8s cubic-bezier(0.16,1,0.3,1) both',
       }}>
 
         {/* Corps enveloppe */}

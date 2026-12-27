@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import AnimatedInvitation from '@/components/invitation/AnimatedInvitation'
 import EnvelopeIntro from '@/components/invitation/EnvelopeIntro'
 import FloralIntro from '@/components/invitation/FloralIntro'
+import { markInvitationReady } from '@/lib/invitation-rescue'
 import { EventData, GuestData } from '@/types/invitation'
 import HeroSection from '@/components/invitation/HeroSection'
 import FloralHeroSection from '@/components/invitation/FloralHeroSection'
@@ -45,6 +46,13 @@ export default function InvitationWrapper({ event, guest }: Props) {
   const goldBorder = goldColor + '40'
   const goldSubtle = goldColor + '15'
 
+  useEffect(() => {
+    const rescued = markInvitationReady()
+    if (!rescued) return
+    const timer = setTimeout(completeIntro, 0)
+    return () => clearTimeout(timer)
+  }, [completeIntro])
+
   // ── Initialiser l'audio ───────────────────────────────────
   useEffect(() => {
     if (!event.musicUrl) return
@@ -54,7 +62,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
     audio.src         = event.musicUrl
     audio.loop        = true
     audio.volume      = (event.musicVolume ?? 30) / 100
-    audio.preload     = 'auto'
+    audio.preload     = 'none' // ne consomme le forfait qu'une fois la musique lancée
     audioRef.current  = audio
 
     return () => { audio.pause(); audio.src = '' }
@@ -275,6 +283,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
 
       {/* Contenu */}
       <main
+        data-invite-content
         className={[numbering, event.presentationStyle === 'floral' ? 'floral-theme' : ''].filter(Boolean).join(' ')}
         style={{
           position:   'relative',

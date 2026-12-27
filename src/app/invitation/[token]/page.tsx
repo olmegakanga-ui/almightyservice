@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getInvitationByToken } from '@/lib/invitation'
 import InvitationWrapper from '@/components/invitation/InvitationWrapper'
+import { INVITATION_RESCUE_SCRIPT } from '@/lib/invitation-rescue'
 import { EventData, GuestData } from '@/types/invitation'
 
 export async function generateMetadata({
@@ -98,5 +99,10 @@ export default async function InvitationPage({
     giftChoice:       data.giftChoice,
   }
 
-  return <InvitationWrapper event={event} guest={guest} />
+  return (
+    <>
+      <InvitationWrapper event={event} guest={guest} />
+      <script dangerouslySetInnerHTML={{ __html: INVITATION_RESCUE_SCRIPT }} />
+    </>
+  )
 }

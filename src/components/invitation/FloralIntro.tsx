@@ -38,7 +38,7 @@ export default function FloralIntro({
   }, [onComplete])
 
   return (
-    <div className={`floral-intro phase-${phase}`} role="dialog" aria-label="Ouverture de l'invitation">
+    <div data-invite-intro className={`floral-intro phase-${phase}`} role="dialog" aria-label="Ouverture de l'invitation">
       <div className="floral-cover" aria-hidden="true">
         <div className="floral-envelope-paper" />
         <div className="floral-flap">
