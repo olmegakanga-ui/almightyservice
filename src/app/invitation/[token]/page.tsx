@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getInvitationByToken } from '@/lib/invitation'
 import InvitationWrapper from '@/components/invitation/InvitationWrapper'
 import { INVITATION_RESCUE_SCRIPT } from '@/lib/invitation-rescue'
+import { INVITATION_TRACKING_SCRIPT } from '@/lib/invitation-tracking'
 import { EventData, GuestData } from '@/types/invitation'
 
 export async function generateMetadata({
@@ -102,6 +103,7 @@ export default async function InvitationPage({
   return (
     <>
       <InvitationWrapper event={event} guest={guest} />
+      <script dangerouslySetInnerHTML={{ __html: INVITATION_TRACKING_SCRIPT }} />
       <script dangerouslySetInnerHTML={{ __html: INVITATION_RESCUE_SCRIPT }} />
     </>
   )

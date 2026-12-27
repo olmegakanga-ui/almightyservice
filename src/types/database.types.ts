@@ -52,6 +52,8 @@ export interface Database {
           checked_in: boolean
           checked_in_at: string | null
           checked_in_by: string | null
+          link_opened_at: string | null
+          invitation_viewed_at: string | null
           created_at: string
           updated_at: string
         }

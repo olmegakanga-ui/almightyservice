@@ -17,6 +17,7 @@ export const INVITATION_RESCUE_SCRIPT = `(function(){
       }
     }
     d.documentElement.setAttribute('data-invite-rescue','');
+    if(r.length&&window.__inviteSeen)window.__inviteSeen('view');
     var b=d.createElement('div');b.id='invite-rescue-bar';b.setAttribute('role','status');
     var t=d.createElement('span');t.textContent='Connexion lente. Rechargez la page pour répondre à l\u2019invitation.';
     var a=d.createElement('button');a.type='button';a.textContent='Recharger';

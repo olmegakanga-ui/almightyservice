@@ -6,6 +6,7 @@ import EnvelopeIntro from '@/components/invitation/EnvelopeIntro'
 import FloralIntro from '@/components/invitation/FloralIntro'
 import { mixColor } from '@/lib/color'
 import { markInvitationReady } from '@/lib/invitation-rescue'
+import { markInvitationSeen } from '@/lib/invitation-tracking'
 import { EventData, GuestData } from '@/types/invitation'
 import HeroSection from '@/components/invitation/HeroSection'
 import FloralHeroSection from '@/components/invitation/FloralHeroSection'
@@ -53,6 +54,10 @@ export default function InvitationWrapper({ event, guest }: Props) {
     const timer = setTimeout(completeIntro, 0)
     return () => clearTimeout(timer)
   }, [completeIntro])
+
+  useEffect(() => {
+    if (introDone) markInvitationSeen()
+  }, [introDone])
 
   // ── Initialiser l'audio ───────────────────────────────────
   useEffect(() => {
@@ -211,7 +216,7 @@ export default function InvitationWrapper({ event, guest }: Props) {
   if (event.presentationStyle === 'animated') {
     const extras = order.filter(key => (key === 'receptionMusic' || (key === 'gift' && event.animatedGiftsEnabled)) && SECTIONS[key])
     return (
-      <AnimatedInvitation event={event}>
+      <AnimatedInvitation event={event} onReveal={markInvitationSeen}>
         {extras.length > 0 && (
           <div className={numbering} style={{ background: '#171419', color: 'white', '--gold': goldColor, '--gold-light': goldLight, '--gold-border': goldBorder } as React.CSSProperties}>
             {extras.map(key => SECTIONS[key])}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import ImportGuestsModal from '@/components/admin/ImportGuestsModal'
 import { parseEventDate } from '@/lib/date-utils'
+import { openingStatus, type OpeningStatus } from '@/lib/invitation-tracking'
 import { lastReminderTemplate } from '@/lib/whatsapp/templates'
 
 interface Guest {
@@ -23,6 +24,8 @@ interface Guest {
   table_id:         string | null
   guest_tables:     { name: string; category: string } | null
   rsvp_responses:   { status: string } | null
+  link_opened_at?:       string | null
+  invitation_viewed_at?: string | null
 }
 
 interface Table {
@@ -53,7 +56,7 @@ interface Props {
 }
 
 type ModalMode = 'add' | 'edit' | null
-type SortField = 'full_name' | 'table' | 'phone' | 'side' | 'is_couple' | 'rsvp'
+type SortField = 'full_name' | 'table' | 'phone' | 'side' | 'is_couple' | 'rsvp' | 'opening'
 type SortDir   = 'asc' | 'desc'
 type MsgType   = 'INVITATION' | 'RELANCE' | 'RAPPEL_J1' | 'JOUR_J' | 'REPORT'
 
@@ -75,6 +78,22 @@ const RSVP_LABEL: Record<string, string> = {
   confirmed: 'Confirmé',
   declined:  'Décliné',
   pending:   'En attente',
+}
+
+const OPENING: Record<OpeningStatus, { label: string; color: string; help: string }> = {
+  viewed: { label: 'Vue',                    color: '#7EC89A',                help: 'L’invité a vu son invitation.' },
+  link:   { label: 'Arrêtée à l’enveloppe', color: '#E8B86D',                help: 'Le lien s’est ouvert, mais l’invitation ne s’est pas affichée.' },
+  none:   { label: 'Pas encore vue',         color: 'rgba(255,255,255,0.45)', help: 'Aucune ouverture constatée.' },
+}
+
+/** Ordre de tri : les invités à aider d'abord. */
+const OPENING_RANK: Record<OpeningStatus, string> = { link: '0', none: '1', viewed: '2' }
+
+function formatOpening(iso?: string | null) {
+  if (!iso) return null
+  return new Date(iso).toLocaleString('fr-FR', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kinshasa',
+  })
 }
 
 const countPersons = (list: Guest[]) =>
@@ -548,6 +567,7 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
   const [guests, setGuests]               = useState<Guest[]>(initialGuests)
   const [search, setSearch]               = useState('')
   const [filter, setFilter]               = useState<'ALL' | 'HOMME' | 'FEMME'>('ALL')
+  const [opening, setOpening]             = useState<'ALL' | OpeningStatus>('ALL')
   const [modalMode, setModalMode]         = useState<ModalMode>(null)
   const [editingGuest, setEditingGuest]   = useState<Guest | undefined>()
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
@@ -584,13 +604,14 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
   const filtered = useMemo(() => {
     let list = guests.filter(g => {
       const matchFilter = filter === 'ALL' || g.side === filter
+      const matchOpening = opening === 'ALL' || openingStatus(g) === opening
       const q           = search.toLowerCase()
       const matchSearch = !q
         || g.full_name.toLowerCase().includes(q)
         || g.phone.includes(q)
         || (g.guest_tables?.name ?? '').toLowerCase().includes(q)
         || (g.label ?? '').toLowerCase().includes(q)
-      return matchFilter && matchSearch
+      return matchFilter && matchOpening && matchSearch
     })
 
     list = [...list].sort((a, b) => {
@@ -602,12 +623,13 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
         case 'side':      va = a.side;                                vb = b.side; break
         case 'is_couple': va = a.is_couple ? '1' : '0';               vb = b.is_couple ? '1' : '0'; break
         case 'rsvp':      va = a.rsvp_responses?.status ?? 'pending'; vb = b.rsvp_responses?.status ?? 'pending'; break
+        case 'opening':   va = OPENING_RANK[openingStatus(a)];        vb = OPENING_RANK[openingStatus(b)]; break
       }
       const cmp = va.localeCompare(vb)
       return sortDir === 'asc' ? cmp : -cmp
     })
     return list
-  }, [guests, search, filter, sortField, sortDir])
+  }, [guests, search, filter, opening, sortField, sortDir])
 
   const filteredPersons = countPersons(filtered)
 
@@ -637,11 +659,11 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
   }
 
   const exportCSV = () => {
-    const headers = ['Nom','Téléphone','Table','Côté','Couple','Personnes','Statut RSVP','Étiquette','Lien invitation']
+    const headers = ['Nom','Téléphone','Table','Côté','Couple','Personnes','Statut RSVP','Invitation','Étiquette','Lien invitation']
     const rows    = filtered.map(g => [
       g.full_name, g.phone, g.guest_tables?.name ?? '', g.side,
       g.is_couple ? 'Oui' : 'Non', g.is_couple ? '2' : '1',
-      RSVP_LABEL[g.rsvp_responses?.status ?? 'pending'], g.label ?? '',
+      RSVP_LABEL[g.rsvp_responses?.status ?? 'pending'], OPENING[openingStatus(g)].label, g.label ?? '',
       window.location.origin + '/invitation/' + g.invitation_token,
     ])
     const csv  = [headers, ...rows].map(r => r.join(',')).join('\n')
@@ -875,6 +897,18 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
           ))}
         </div>
 
+        <select
+          aria-label="Filtrer par ouverture de l’invitation"
+          value={opening}
+          onChange={e => setOpening(e.target.value as 'ALL' | OpeningStatus)}
+          style={{ padding: '8px 12px', borderRadius: '8px', border: opening !== 'ALL' ? '1px solid rgba(201,169,110,0.4)' : '1px solid rgba(255,255,255,0.08)', background: '#15130f', color: opening !== 'ALL' ? 'var(--gold-light)' : 'rgba(255,255,255,0.6)', fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          <option value="ALL">Toutes les invitations</option>
+          {(['viewed', 'link', 'none'] as const).map(s => (
+            <option key={s} value={s}>{OPENING[s].label} ({guests.filter(g => openingStatus(g) === s).length})</option>
+          ))}
+        </select>
+
         <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto', flexWrap: 'wrap' }}>
           <button onClick={() => navigator.clipboard.writeText(filtered.map(g => g.full_name).join('\n'))}
             style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem' }}>
@@ -915,6 +949,7 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
                 <th style={{ padding: '12px 16px', textAlign: 'left' }}>{thBtn('side', 'Côté')}</th>
                 <th style={{ padding: '12px 16px', textAlign: 'left' }}>{thBtn('is_couple', 'Format')}</th>
                 <th style={{ padding: '12px 16px', textAlign: 'left' }}>{thBtn('rsvp', 'Statut RSVP')}</th>
+                <th style={{ padding: '12px 16px', textAlign: 'left' }}>{thBtn('opening', 'Invitation')}</th>
                 <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '0.65rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', whiteSpace: 'nowrap' }}>Étiquette</th>
                 <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '0.65rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', whiteSpace: 'nowrap', width: '1%' }}>Actions</th>
               </tr>
@@ -922,13 +957,15 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ ...cellStyle, textAlign: 'center', padding: '48px', color: 'rgba(255,255,255,0.2)', whiteSpace: 'normal' }}>
-                    {search || filter !== 'ALL' ? 'Aucun invité trouvé' : 'Aucun invité — importez une liste ou ajoutez manuellement'}
+                  <td colSpan={9} style={{ ...cellStyle, textAlign: 'center', padding: '48px', color: 'rgba(255,255,255,0.2)', whiteSpace: 'normal' }}>
+                    {search || filter !== 'ALL' || opening !== 'ALL' ? 'Aucun invité trouvé' : 'Aucun invité — importez une liste ou ajoutez manuellement'}
                   </td>
                 </tr>
               ) : (
                 filtered.map(guest => {
                   const rsvpStatus = guest.rsvp_responses?.status ?? 'pending'
+                  const openState  = openingStatus(guest)
+                  const openedAt   = formatOpening(guest.invitation_viewed_at ?? guest.link_opened_at)
                   const isConfirm  = deleteConfirm === guest.id
                   const hasPhone   = guest.phone && guest.phone.length >= 8
                   const menuOpen   = menuAnchor?.id === guest.id
@@ -967,6 +1004,10 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
                           <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: RSVP_COLOR[rsvpStatus], flexShrink: 0 }} />
                           {RSVP_LABEL[rsvpStatus]}
                         </span>
+                      </td>
+                      <td style={cellStyle} title={OPENING[openState].help}>
+                        <span style={{ color: OPENING[openState].color, fontSize: '0.82rem' }}>{OPENING[openState].label}</span>
+                        {openedAt && <span style={{ display: 'block', fontSize: '0.68rem', color: 'rgba(255,255,255,0.4)', marginTop: '1px' }}>{openedAt}</span>}
                       </td>
                       <td style={{ ...cellStyle, color: 'rgba(255,255,255,0.35)', fontSize: '0.78rem' }}>{guest.label || '—'}</td>
                       <td className="actions-cell" style={{ ...cellStyle, textAlign: 'center', width: '1%' }}>
@@ -1045,7 +1086,7 @@ export default function GuestsClient({ event, initialGuests, tables }: Props) {
             {filtered.length !== guests.length && ' (filtrées sur ' + guests.length + ')'}
           </p>
           <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.2)' }}>
-            Trié par {sortField === 'full_name' ? 'nom' : sortField === 'table' ? 'table' : sortField === 'phone' ? 'téléphone' : sortField === 'side' ? 'côté' : sortField === 'is_couple' ? 'format' : 'statut'} {sortDir === 'asc' ? '↑' : '↓'}
+            Trié par {sortField === 'full_name' ? 'nom' : sortField === 'table' ? 'table' : sortField === 'phone' ? 'téléphone' : sortField === 'side' ? 'côté' : sortField === 'is_couple' ? 'format' : sortField === 'opening' ? 'invitation' : 'statut'} {sortDir === 'asc' ? '↑' : '↓'}
           </p>
         </div>
       </div>

@@ -16,7 +16,7 @@ function ink(hex: string) {
 }
 const SCENE_TIMING = [3900, 8400] // measured from the completed petal animation
 
-export default function AnimatedInvitation({ event, children }: { event: EventData; children?: React.ReactNode }) {
+export default function AnimatedInvitation({ event, onReveal, children }: { event: EventData; onReveal?: () => void; children?: React.ReactNode }) {
   const [phase, setPhase] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [run, setRun] = useState(0)
@@ -32,6 +32,9 @@ export default function AnimatedInvitation({ event, children }: { event: EventDa
     const timers = SCENE_TIMING.map((time, i) => window.setTimeout(() => setPhase(i + 3), reduced ? (i + 1) * 3500 : time))
     return () => timers.forEach(window.clearTimeout)
   }, [playing, run, revealed])
+  useEffect(() => {
+    if (revealed) onReveal?.()
+  }, [revealed, onReveal])
   const open = () => { setPhase(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 2 : 1); setPlaying(true); setRun(v => v + 1) }
   const lightTheme = ink(primary) === '#231e1c'
   const card = lightTheme ? `color-mix(in srgb, ${primary} 20%, #fffaf2)` : `color-mix(in srgb, ${primary} 78%, #18141a)`
