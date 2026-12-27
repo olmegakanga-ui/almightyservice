@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -18,11 +19,13 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (user) return NextResponse.json({ recorded: false })
 
+  const db = createAdminClient() as any
+
   // Seule la première date est conservée.
   const columns = stage === 'view' ? ['link_opened_at', 'invitation_viewed_at'] : ['link_opened_at']
   const now = new Date().toISOString()
   for (const column of columns) {
-    const { error } = await (supabase as any)
+    const { error } = await db
       .from('guests')
       .update({ [column]: now })
       .eq('invitation_token', token)

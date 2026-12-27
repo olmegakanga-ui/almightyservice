@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { findInvitedGuest } from '@/lib/access'
 import { signQRToken } from '@/lib/qr-jwt'
 
 export async function POST(request: NextRequest) {
@@ -13,22 +13,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db       = supabase as any
-
-    const { data: guest } = await db
-      .from('guests')
-      .select('id, invitation_token, event_id')
-      .eq('id', guestId)
-      .eq('event_id', eventId)
-      .single()
-
-    if (!guest) {
-      return NextResponse.json(
-        { error: 'Invité introuvable' },
-        { status: 404 }
-      )
-    }
+    const invited = await findInvitedGuest(guestId, eventId)
+    if (!invited) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
+    const { guest } = invited
 
     const jwt = await signQRToken({
       token:   guest.invitation_token,

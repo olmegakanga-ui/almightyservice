@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { findInvitedGuest } from '@/lib/access'
 import { sendWhatsAppMessage } from '@/lib/whatsapp/service'
 import { rsvpConfirmationNotification } from '@/lib/whatsapp/templates'
 
@@ -22,8 +22,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db       = supabase as any
+    const invited = await findInvitedGuest(guestId, eventId)
+    if (!invited) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
+    const { db } = invited
 
     // Vérifier le statut précédent pour éviter les doublons de notif
     const { data: existing } = await db

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 const VERIFY_TOKEN = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN ?? 'almightyservice-webhook-2026'
 
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: 'ignored' })
     }
 
-    const supabase = await createClient()
+    const supabase = createAdminClient()
 
     for (const entry of body.entry ?? []) {
       for (const change of entry.changes ?? []) {

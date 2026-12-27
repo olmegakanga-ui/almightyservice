@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 import { sendWhatsAppMessage, TemplateData } from '@/lib/whatsapp/service'
 import { isSmsConfigured, sendSmsMessage } from '@/lib/sms/service'
 import { j1SmsTemplate } from '@/lib/sms/templates'
@@ -24,8 +24,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db       = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, [])
+    if (denied) return denied
 
     // Charger l'événement avec la photo
     const { data: event } = await db

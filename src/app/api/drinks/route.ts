@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { findInvitedGuest } from '@/lib/access'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,8 +14,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Maximum 2 boissons' }, { status: 400 })
     }
 
-    const supabase = await createClient()
-    const db = supabase as any
+    const invited = await findInvitedGuest(guestId, eventId)
+    if (!invited) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
+    const { db } = invited
 
     const { error: deleteError } = await db
       .from('drink_selections')

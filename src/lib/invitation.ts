@@ -1,6 +1,6 @@
 import { cleanGenres } from '@/lib/reception'
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { DrinkCategory, ProgramItem } from '@/types/database.types'
 
 export interface FullInvitationData {
@@ -69,8 +69,8 @@ function resolveSections(raw: unknown): string[] {
 export async function getInvitationByToken(
   token: string
 ): Promise<FullInvitationData | null> {
-  const supabase = await createClient()
-  const db       = supabase as any
+  // Le jeton du lien personnel fait office d'autorisation ; la base est fermée au public.
+  const db = createAdminClient() as any
 
   const { data: guest, error: guestError } = await db
     .from('guests')
@@ -79,7 +79,7 @@ export async function getInvitationByToken(
     .single()
 
   if (guestError || !guest) {
-    console.error('Invité non trouvé pour le token:', token, guestError)
+    console.error('Invité non trouvé:', guestError?.message)
     return null
   }
 

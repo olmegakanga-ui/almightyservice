@@ -1,19 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const query   = searchParams.get('q') ?? ''
+    // Ces caractères ont un sens dans le filtre : les retirer évite de le détourner.
+    const query   = (searchParams.get('q') ?? '').replace(/[,()%*"\\]/g, ' ').trim()
     const eventId = searchParams.get('eventId') ?? ''
 
     if (!eventId || query.length < 2) {
       return NextResponse.json({ guests: [] })
     }
 
-    const supabase = await createClient()
-    const db = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, ['couple', 'protocole'])
+    if (denied) return denied
 
     const { data: guests } = await db
       .from('guests')

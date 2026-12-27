@@ -9,9 +9,9 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get('token_hash')
   const token     = searchParams.get('token')
   const type      = (searchParams.get('type') ?? 'magiclink') as any
-  const next      = searchParams.get('next') ?? '/admin/events'
-
-  console.log('CALLBACK PARAMS:', { code, tokenHash, token, type, next })
+  // Uniquement un chemin interne, jamais un autre site.
+  const wanted    = searchParams.get('next') ?? ''
+  const next      = /^\/admin(?:\/|$)/.test(wanted) ? wanted : '/admin/events'
 
   const cookieStore = await cookies()
 
