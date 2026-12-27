@@ -57,28 +57,28 @@ export default function WaxEnvelope({ opening, hidden, groomName, brideName, onO
     </div>
     {!opening && <p className="wax-hint">Touchez le sceau pour ouvrir</p>}
     <style>{`
-      .wax-envelope { position:absolute; inset:0; z-index:3; perspective:1100px; perspective-origin:50% 48%; transform-style:preserve-3d; pointer-events:none; transition:opacity .55s; }
+      .wax-envelope { position:absolute; top:0; right:0; bottom:0; left:0; z-index:3; perspective:1100px; perspective-origin:50% 48%; transform-style:preserve-3d; pointer-events:none; transition:opacity .55s; }
       .wax-envelope.finished { opacity:0; visibility:hidden; }
-      .wax-back { position:absolute; inset:0; background:var(--paper); transition:opacity 1.8s ease 1.2s; }
-      .wax-fold { position:absolute; inset:0; transform-style:preserve-3d; transform-origin:center top; will-change:transform; }
+      .wax-back { position:absolute; top:0; right:0; bottom:0; left:0; background:var(--paper); transition:opacity 1.8s ease 1.2s; }
+      .wax-fold { position:absolute; top:0; right:0; bottom:0; left:0; transform-style:preserve-3d; transform-origin:center top; will-change:transform; }
       .wax-top .fold-front,.wax-bottom .fold-reverse { clip-path:polygon(0 0,100% 0,50% 51%); }
       .wax-bottom { transform-origin:center bottom; }
       .wax-bottom .fold-front,.wax-top .fold-reverse { clip-path:polygon(0 100%,100% 100%,50% 49%); }
-      .fold-front,.fold-reverse { position:absolute; inset:0; backface-visibility:hidden; background:linear-gradient(120deg,#ffffff25,#00000035),var(--paper); transform:translateZ(2px); }
+      .fold-front,.fold-reverse { position:absolute; top:0; right:0; bottom:0; left:0; backface-visibility:hidden; background:linear-gradient(120deg,#ffffff25,#00000035),var(--paper); transform:translateZ(2px); }
       .fold-reverse { transform:rotateX(180deg) translateZ(2px); background:linear-gradient(20deg,#00000030,#ffffff25),var(--paper); }
       .wax-bottom .fold-front { background:linear-gradient(30deg,#00000035,#ffffff20),var(--paper); }
       .wax-side { position:absolute; top:0; bottom:0; width:50%; transform-style:preserve-3d; will-change:transform; }
       .wax-left { left:0; transform-origin:left center; z-index:2; }
       .wax-right { right:0; transform-origin:right center; }
-      .paper-sheet { position:absolute; inset:0; transform-style:preserve-3d; }
+      .paper-sheet { position:absolute; top:0; right:0; bottom:0; left:0; transform-style:preserve-3d; }
       .sheet-right { transform:scaleX(-1); }
-      .wax-paper-layer { position:absolute; inset:0; width:100%; height:100%; transform:translateZ(.45px); backface-visibility:hidden; }
+      .wax-paper-layer { position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; transform:translateZ(.45px); backface-visibility:hidden; }
       .paper-reverse { transform:rotateY(180deg) translateZ(.45px) scaleX(-1); fill:color-mix(in srgb,var(--paper) 94%,#fff7e8); }
       .paper-light { fill:white; opacity:0; transform:translateZ(.5px); }
-      .wax-cast-shadow { position:absolute; inset:0; background:radial-gradient(ellipse at 45% 48%,#0009,transparent 68%); opacity:.15; pointer-events:none; }
+      .wax-cast-shadow { position:absolute; top:0; right:0; bottom:0; left:0; background:radial-gradient(ellipse at 45% 48%,#0009,transparent 68%); opacity:.15; pointer-events:none; }
       .wax-seal { position:absolute; left:calc(100% - 52px); top:calc(50% - 52px); width:104px; height:104px; padding:0; border:0; background:none; color:var(--seal-ink); cursor:pointer; pointer-events:auto; transform:translateZ(7px); transform-style:preserve-3d; }
       .wax-seal:focus-visible { outline:2px solid var(--ink); outline-offset:5px; border-radius:50%; }
-      .wax-seal img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; backface-visibility:hidden; } .wax-seal-depth { filter:brightness(.56) saturate(.8); } .wax-seal-face { transform:translateZ(4.5px); filter:drop-shadow(1px 5px 3px #32190665); }
+      .wax-seal img { position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; object-fit:contain; backface-visibility:hidden; } .wax-seal-depth { filter:brightness(.56) saturate(.8); } .wax-seal-face { transform:translateZ(4.5px); filter:drop-shadow(1px 5px 3px #32190665); }
       .wax-monogram { font:400 28px var(--font-script,Georgia),serif; fill:color-mix(in srgb,var(--seal-ink) 58%,var(--accent)); filter:drop-shadow(0 .8px 0 #ffffff70) drop-shadow(0 -.7px 0 #0003); }
       .wax-amp { font:italic 12px Georgia,serif; }
       .wax-engraving { opacity:.65; filter:drop-shadow(0 1px 0 #ffffff80); }

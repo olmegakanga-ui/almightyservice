@@ -26,7 +26,7 @@ export default function InvitationCardSection({ event, guest }: Props) {
 
   return (
     <section ref={sectionRef} style={{ padding: '120px 24px', position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.25)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'rgba(0,0,0,0.25)', pointerEvents: 'none' }} />
 
       <div style={{ maxWidth: '1100px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 'clamp(48px, 6vw, 96px)', alignItems: 'start' }}>

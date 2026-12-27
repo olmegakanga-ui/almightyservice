@@ -119,7 +119,7 @@ export default function MapSection({ venueName, venueAddress, lat, lng }: Props)
           <div
             style={{
               position: 'absolute',
-              inset: 0,
+              top: 0, right: 0, bottom: 0, left: 0,
               background: 'linear-gradient(to bottom, transparent 60%, rgba(13,11,9,0.6))',
               pointerEvents: 'none',
             }}

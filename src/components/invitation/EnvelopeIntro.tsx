@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { mixColor } from '@/lib/color'
 
 interface Props {
   groomName:            string
@@ -52,19 +53,19 @@ export default function EnvelopeIntro({
     : DEFAULT_MESSAGE
 
   // Matières teintées par la couleur du thème — mélangées à du noir pour rester profondes.
-  const bgDeep     = `color-mix(in srgb, ${gold} 22%, #0A0806)`   // fond de scène
-  const bgVignette = `color-mix(in srgb, ${gold} 10%, #050403)`   // bords assombris
-  const paperBack  = `color-mix(in srgb, ${gold} 26%, #120E0A)`   // dos de l'enveloppe
-  const paperFront = `color-mix(in srgb, ${gold} 20%, #0E0B08)`   // rabat
-  const cardTop    = `color-mix(in srgb, ${gold} 18%, #17120D)`   // carte, haut
-  const cardBottom = `color-mix(in srgb, ${gold} 12%, #100C09)`   // carte, bas
+  const bgDeep     = mixColor(gold, 22, '#0A0806')   // fond de scène
+  const bgVignette = mixColor(gold, 10, '#050403')   // bords assombris
+  const paperBack  = mixColor(gold, 26, '#120E0A')   // dos de l'enveloppe
+  const paperFront = mixColor(gold, 20, '#0E0B08')   // rabat
+  const cardTop    = mixColor(gold, 18, '#17120D')   // carte, haut
+  const cardBottom = mixColor(gold, 12, '#100C09')   // carte, bas
 
   return (
     <div
       data-invite-intro
       style={{
         position:       'fixed',
-        inset:          0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex:         9999,
         background:     bgDeep,
         display:        'flex',
@@ -79,7 +80,7 @@ export default function EnvelopeIntro({
       {/* Vignettage — assombrit les bords, garde le centre lumineux */}
       <div style={{
         position:      'absolute',
-        inset:         0,
+        top: 0, right: 0, bottom: 0, left: 0,
         background:    `radial-gradient(ellipse 70% 70% at 50% 48%, transparent 0%, ${bgVignette} 100%)`,
         pointerEvents: 'none',
       }} />
@@ -87,7 +88,7 @@ export default function EnvelopeIntro({
       {/* Halo central teinté */}
       <div style={{
         position:      'absolute',
-        inset:         0,
+        top: 0, right: 0, bottom: 0, left: 0,
         background:    `radial-gradient(ellipse at 50% 50%, ${gold}22 0%, transparent 65%)`,
         pointerEvents: 'none',
       }} />
@@ -133,7 +134,7 @@ export default function EnvelopeIntro({
         }}>
 
           {/* Lignes décoratives intérieures */}
-          <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(135deg, ${gold}0D 25%, transparent 25%) -10px 0, linear-gradient(225deg, ${gold}0D 25%, transparent 25%) -10px 0`, backgroundSize: '20px 20px' }} />
+          <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: `linear-gradient(135deg, ${gold}0D 25%, transparent 25%) -10px 0, linear-gradient(225deg, ${gold}0D 25%, transparent 25%) -10px 0`, backgroundSize: '20px 20px' }} />
 
           {/* Diagonales bas enveloppe */}
           <svg style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: '60%' }} viewBox="0 0 420 160" preserveAspectRatio="none">
@@ -237,7 +238,7 @@ export default function EnvelopeIntro({
 
       {/* Particules */}
       {(phase === 'rise' || phase === 'fadeout') && (
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+        <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
           {[...Array(12)].map((_, i) => (
             <div
               key={i}

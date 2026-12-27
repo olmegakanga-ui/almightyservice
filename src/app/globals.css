@@ -365,3 +365,33 @@ select optgroup {
   font: inherit;
   cursor: pointer;
 }
+
+/* ─── ANCIENS IPHONE (avant iOS 15.4) ───
+   Ils ignorent les blocs @layer, donc toutes les classes Tailwind. On répète
+   ici, hors @layer et à l'identique, celles de l'en-tête de l'invitation. */
+[data-invite-hero] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+[data-invite-hero] .absolute { position: absolute; }
+[data-invite-hero] .relative { position: relative; }
+[data-invite-hero] .left-0 { left: 0; }
+[data-invite-hero] .right-0 { right: 0; }
+[data-invite-hero] .top-0 { top: 0; }
+[data-invite-hero] .bottom-0 { bottom: 0; }
+[data-invite-hero] .top-10 { top: 40px; }
+[data-invite-hero] .left-1\/2 { left: 50%; }
+[data-invite-hero] .z-10 { z-index: 10; }
+[data-invite-hero] .z-20 { z-index: 20; }
+[data-invite-hero] .pointer-events-none { pointer-events: none; }
+[data-invite-hero] .text-center { text-align: center; }
+[data-invite-hero] .max-w-4xl { max-width: 896px; }
+[data-invite-hero] .w-full { width: 100%; }
+[data-invite-hero] .mx-auto { margin-left: auto; margin-right: auto; }
+[data-invite-hero] .mb-10 { margin-bottom: 40px; }
+[data-invite-hero] .mb-12 { margin-bottom: 48px; }
