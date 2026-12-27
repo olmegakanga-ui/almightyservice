@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 import { sendWhatsAppMessage } from '@/lib/whatsapp/service'
 import { isSmsConfigured, sendSmsMessage } from '@/lib/sms/service'
 import { j1SmsTemplate } from '@/lib/sms/templates'
@@ -30,14 +30,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db       = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, [])
+    if (denied) return denied
 
     // Charger l'invité
     const { data: guest } = await db
       .from('guests')
       .select('id, full_name, phone, invitation_token')
       .eq('id', guestId)
+      .eq('event_id', eventId)
       .single()
 
     if (!guest) {

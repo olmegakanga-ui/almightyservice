@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,8 +13,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, ['couple', 'protocole'])
+    if (denied) return denied
+
+    const { data: belongs } = await db
+      .from('guests').select('id').eq('id', guestId).eq('event_id', eventId).maybeSingle()
+    if (!belongs) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
 
     // Lecture de l'invité
     const { data: rows, error: fetchError } = await db

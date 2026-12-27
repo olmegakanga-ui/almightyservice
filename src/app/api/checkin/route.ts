@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 import { verifyQRToken } from '@/lib/qr-jwt'
 
 export async function POST(request: NextRequest) {
@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = await createClient()
-    const db       = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, ['couple', 'protocole'])
+    if (denied) return denied
 
     let invitationToken = token
     let guestId: string | null = null

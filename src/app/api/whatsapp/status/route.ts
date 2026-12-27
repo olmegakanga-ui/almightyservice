@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireEventAccess } from '@/lib/access'
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,8 +11,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'eventId manquant' }, { status: 400 })
     }
 
-    const supabase = await createClient()
-    const db = supabase as any
+    const { db, denied } = await requireEventAccess(eventId, [])
+    if (denied) return denied
 
     const { data: messages } = await db
       .from('whatsapp_messages')

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { findInvitedGuest } from '@/lib/access'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,8 +14,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Type invalide' }, { status: 400 })
     }
 
-    const supabase = await createClient()
-    const db = supabase as any
+    const invited = await findInvitedGuest(guestId, eventId)
+    if (!invited) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
+    const { db } = invited
 
     const { data: event, error: readError } = await db.from('events')
       .select('gift_options, sections_order').eq('id', eventId).eq('status', 'active').single()
@@ -24,9 +25,6 @@ export async function POST(request: NextRequest) {
         (Array.isArray(event.gift_options) && !event.gift_options.includes(giftType))) {
       return NextResponse.json({ error: 'Option indisponible' }, { status: 400 })
     }
-    const { data: guest } = await db.from('guests').select('id')
-      .eq('event_id', eventId).eq('id', guestId).single()
-    if (!guest) return NextResponse.json({ error: 'Invité introuvable' }, { status: 404 })
 
     const { error } = await db
       .from('gift_choices')
