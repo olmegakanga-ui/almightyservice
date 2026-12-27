@@ -30,7 +30,7 @@ export default function Home() {
     <div className={styles.page}>
       <header className={styles.header}>
         <span className={styles.brand}>Almighty Service</span>
-        <Link href="/admin/login" className={styles.quietLink}>Connexion</Link>
+        <Link href="/admin/login" prefetch={false} className={styles.quietLink}>Connexion</Link>
       </header>
 
       <main>
@@ -90,7 +90,7 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <span>Almighty Service, Kinshasa</span>
-        <Link href="/privacy" className={styles.quietLink}>Confidentialité</Link>
+        <Link href="/privacy" prefetch={false} className={styles.quietLink}>Confidentialité</Link>
       </footer>
     </div>
   )

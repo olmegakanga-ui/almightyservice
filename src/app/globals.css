@@ -1,11 +1,10 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
 
 :root {
-  --font-display: 'Cormorant Garamond', serif;
-  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Cormorant Garamond Variable', serif;
+  --font-body: 'DM Sans Variable', sans-serif;
   --font-script: 'Great Vibes', cursive;
-  --font-invitation: 'EB Garamond', serif;
+  --font-invitation: 'EB Garamond Variable', serif;
 
   --gold: #C9A96E;
   --gold-light: #E8D5B0;
