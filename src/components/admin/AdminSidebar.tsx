@@ -11,12 +11,13 @@ import {
   BookOpen, Heart, LogOut, ChevronLeft,
   QrCode, CheckSquare, Map, Menu, X, Navigation,
   MessageCircle, Settings, Key, Crown,
-  Shield, BarChart2,
+  Shield, BarChart2, CalendarHeart,
 } from 'lucide-react'
 
 const ALL_NAV_ITEMS = [
   { slug: 'settings',  label: 'Paramètres',    icon: Settings,       roles: ['superadmin'] },
   { slug: 'access',    label: 'Accès',          icon: Key,            roles: ['superadmin'] },
+  { slug: 'save-the-date', label: 'Save the date', icon: CalendarHeart, roles: ['superadmin', 'couple'] },
   { slug: 'guests',    label: 'Invités',         icon: Users,          roles: ['superadmin', 'couple'] },
   { slug: 'tables',    label: 'Tables',          icon: Table2,         roles: ['superadmin', 'couple'] },
   { slug: 'drinks',    label: 'Boissons',        icon: Wine,           roles: ['superadmin', 'couple'] },
@@ -29,7 +30,7 @@ const ALL_NAV_ITEMS = [
   { slug: 'seating',   label: 'Plan de salle',   icon: Map,            roles: ['superadmin', 'couple', 'protocole'] },
 ]
 
-const SECTION_GESTION = ['settings', 'access', 'guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
+const SECTION_GESTION = ['settings', 'access', 'save-the-date', 'guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
 const SECTION_JOUR_J  = ['scan', 'orientation', 'checkin', 'seating']
 
 interface Props {
