@@ -113,9 +113,9 @@ export default function SaveTheDateClient({ eventId, names, dates, askDays, link
   }
 
   return (
-    <div className="admin-page">
+    <div className={styles.page}>
       <p className={styles.over}>{names}</p>
-      <h1 className={`page-title ${styles.title}`}>Save the date</h1>
+      <h1 className={styles.title}>Save the date</h1>
 
       {link
         ? <SaveTheDateLink token={link.token} enabled={link.enabled} names={names} />
