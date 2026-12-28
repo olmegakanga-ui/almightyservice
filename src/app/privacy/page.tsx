@@ -34,6 +34,7 @@ export default function PrivacyPage() {
       <ul style={{ paddingLeft: '24px', marginTop: '8px' }}>
         <li>Envoyer des invitations personnalisées via WhatsApp</li>
         <li>Gérer les confirmations de présence (RSVP)</li>
+        <li>Préparer la liste des invités à partir des réponses au « save the date »</li>
         <li>Savoir si votre invitation s&apos;est bien ouverte</li>
         <li>Organiser le plan de salle de l&apos;événement</li>
         <li>Faciliter le check-in le jour de l&apos;événement</li>
