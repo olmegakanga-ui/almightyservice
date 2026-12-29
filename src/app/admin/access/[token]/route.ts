@@ -25,7 +25,7 @@ export async function GET(
   }
 
   const next = `/admin/events/${eventUser.event_id}/${
-    eventUser.role === 'protocole' ? 'scan' : 'guests'
+    eventUser.role === 'protocole' ? 'scan' : eventUser.role === 'save_the_date' ? 'save-the-date' : 'guests'
   }`
 
   // Générer OTP et le vérifier directement côté serveur

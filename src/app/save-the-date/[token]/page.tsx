@@ -35,7 +35,7 @@ export default async function SaveTheDatePage({ params }: Props) {
 
   // Avant la mise en ligne, seuls le superadmin et les mariés connectés voient la page.
   if (!data.enabled) {
-    const { denied } = await requireEventAccess(data.eventId, ['couple'])
+    const { denied } = await requireEventAccess(data.eventId, ['save_the_date'])
     if (denied) notFound()
   }
 

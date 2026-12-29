@@ -2,11 +2,10 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import { Check, Copy, ExternalLink, Share2 } from 'lucide-react'
+import { publicOrigin } from '@/lib/public-origin'
 import styles from './SaveTheDate.module.css'
 
 const never = () => () => {}
-// L'ancienne adresse est bloquée chez Airtel : on partage toujours la nouvelle.
-const publicOrigin = () => (window.location.hostname === 'almightyservice.vercel.app' ? 'https://www.almightyservice.com' : window.location.origin)
 
 export default function SaveTheDateLink({ token, enabled, names }: { token: string; enabled: boolean; names: string }) {
   const [copied, setCopied] = useState(false)
@@ -26,7 +25,7 @@ export default function SaveTheDateLink({ token, enabled, names }: { token: stri
     <div className={styles.link}>
       <p className={styles.label}>Lien unique, le même pour tout le monde</p>
       <p className={styles.url}>{url}</p>
-      {!enabled && <p className={styles.warn}>Page fermée : vous seuls pouvez l’ouvrir. Ouvrez-la dans Paramètres avant de partager le lien.</p>}
+      {!enabled && <p className={styles.warn}>Page fermée : vous seuls pouvez l’ouvrir. Elle s’ouvre dans les Réglages du save the date.</p>}
       <div className={styles.row}>
         <button type="button" className={styles.button} onClick={copy}>{copied ? <><Check size={15} /> Copié</> : <><Copy size={15} /> Copier</>}</button>
         <a className={styles.button} href={`/save-the-date/${token}`} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Voir la page</a>

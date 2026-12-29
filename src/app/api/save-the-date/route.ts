@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   const page = await loadSaveTheDate(body.token)
   if (!page) return fail('Cette page n’est plus disponible.', 404)
   if (!page.enabled) {
-    const { denied } = await requireEventAccess(page.eventId, ['couple'])
+    const { denied } = await requireEventAccess(page.eventId, ['save_the_date'])
     if (denied) return fail('Cette page n’est pas encore ouverte.', 404)
   }
 

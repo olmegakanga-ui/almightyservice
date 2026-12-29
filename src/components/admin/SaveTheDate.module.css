@@ -2,6 +2,11 @@
 @media (min-width: 768px) { .page { padding: 40px } }
 .over { margin: 0 0 6px; font-size: 13px; color: rgba(255, 255, 255, 0.55) }
 .title { margin: 0 0 24px; font-family: var(--font-display); font-size: 34px; font-weight: 300; color: #fff; line-height: 1.15 }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px }
+.tabs a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 15px }
+.tabs a[aria-current] { border-color: #c9a96e; background: rgba(201, 169, 110, 0.18); color: #fff }
+.tabs a:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px }
+.add { display: grid; gap: 12px }
 .settings { display: grid; gap: 18px; max-width: 700px }
 .settings h2 { margin: 16px 0 0; font-family: var(--font-display); font-size: 26px; font-weight: 400; color: #fff }
 .link { padding: 18px; margin-bottom: 20px; border: 1px solid rgba(201, 169, 110, 0.3); border-radius: 16px; background: rgba(201, 169, 110, 0.06) }
@@ -32,7 +37,7 @@
 .who span { font-size: 14px; color: rgba(255, 255, 255, 0.65) }
 .who a { color: var(--gold-light) }
 .who em { display: block; font-size: 13px; font-style: normal; color: #f0c987 }
-.actions { display: flex; gap: 8px; align-items: center }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .choice { display: flex; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; overflow: hidden }
 .choice button { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.75); font: 500 15px var(--font-body); cursor: pointer }
 .choice button[aria-pressed='true'] { background: #c9a96e; color: #1b1409 }
@@ -53,3 +58,5 @@
 .saveBar .gold { width: 100%; min-height: 50px }
 .spin { animation: turn 1s linear infinite }
 @keyframes turn { to { transform: rotate(360deg) } }
+.duo { display: grid; gap: 16px }
+@media (min-width: 700px) { .duo { grid-template-columns: 1fr 1fr } }

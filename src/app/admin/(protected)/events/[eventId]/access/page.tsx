@@ -22,6 +22,7 @@ export default async function AccessPage({
     .from('event_users')
     .select('*')
     .eq('event_id', eventId)
+    .neq('role', 'save_the_date')
     .order('role', { ascending: true })
 
   return <AccessClient event={event} initialUsers={users ?? []} />

@@ -77,6 +77,7 @@ export default function AccessClient({ event, initialUsers }: Props) {
       .from('event_users')
       .select('*')
       .eq('event_id', event.id)
+      .neq('role', 'save_the_date')
       .order('role', { ascending: true })
     if (data) setUsers(data)
   }

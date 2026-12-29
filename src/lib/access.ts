@@ -14,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
  */
 export async function requireEventAccess(eventId: unknown, roles: UserRole[]) {
   const deny = (error: string, status: number) =>
-    ({ db: null, user: null, denied: NextResponse.json({ error }, { status }) })
+    ({ db: null, user: null, superadmin: false, denied: NextResponse.json({ error }, { status }) })
 
   if (typeof eventId !== 'string' || !UUID.test(eventId)) return deny('Paramètres invalides', 400)
 
@@ -24,11 +24,12 @@ export async function requireEventAccess(eventId: unknown, roles: UserRole[]) {
 
   const db = createAdminClient() as any
   const { data } = await db.from('event_users').select('event_id, role').eq('email', user.email.toLowerCase())
-  const allowed = (data ?? []).some((row: { event_id: string; role: UserRole }) =>
-    row.role === 'superadmin' || (row.event_id === eventId && roles.includes(row.role)))
+  const rows = (data ?? []) as { event_id: string; role: UserRole }[]
+  const superadmin = rows.some(row => row.role === 'superadmin')
+  const allowed = superadmin || rows.some(row => row.event_id === eventId && roles.includes(row.role))
   if (!allowed) return deny('Accès refusé', 403)
 
-  return { db, user, denied: null }
+  return { db, user, superadmin, denied: null }
 }
 
 /**

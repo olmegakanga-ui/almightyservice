@@ -141,7 +141,7 @@ export interface Database {
           id: string
           event_id: string
           email: string
-          role: 'superadmin' | 'couple' | 'protocole'
+          role: 'superadmin' | 'couple' | 'protocole' | 'save_the_date'
           full_name: string
           created_at: string
         }

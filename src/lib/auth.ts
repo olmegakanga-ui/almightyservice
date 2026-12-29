@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export type UserRole = 'superadmin' | 'couple' | 'protocole'
+export type UserRole = 'superadmin' | 'couple' | 'protocole' | 'save_the_date'
 
 export interface EventUser {
   id:       string
