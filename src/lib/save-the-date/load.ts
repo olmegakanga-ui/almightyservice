@@ -7,6 +7,14 @@ import { readConfig } from './config'
 
 export const TOKEN = /^[a-z0-9-]{6,80}$/
 
+/** Réglages du film pour l'invitation du même mariage (null si rien n'est préparé). */
+export async function loadFilmConfig(event: { id: string; groom_name: string; bride_name: string; event_date: string }) {
+  const { data } = await (createAdminClient() as any).from('save_the_dates').select('config').eq('event_id', event.id).maybeSingle()
+  if (!data) return null
+  const config = readConfig(data.config, { groom: event.groom_name, bride: event.bride_name, date: String(event.event_date).slice(0, 10) })
+  return config.photos.frame.url ? config : null
+}
+
 export const loadSaveTheDate = cache(async (token: string) => {
   if (!TOKEN.test(token)) return null
   const db = createAdminClient() as any

@@ -1,5 +1,6 @@
 'use client'
 
+import { PRESENTATIONS, type PresentationStyle } from '@/lib/presentation'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -19,7 +20,7 @@ interface FormData {
   rsvp_deadline:      string
   hero_message:       string
   invitation_text:    string
-  presentation_style: 'classic' | 'floral' | 'animated'
+  presentation_style: PresentationStyle
   theme_name:         string
   end_message:        string
   theme_color_primary:   string
@@ -406,9 +407,7 @@ export default function NewEventForm() {
           <div>
             <label style={labelStyle}>Présentation de l’invitation</label>
             <select style={inputStyle} value={form.presentation_style} onChange={e => set('presentation_style', e.target.value)}>
-              <option value="classic">Classique — enveloppe dorée</option>
-              <option value="floral">Florale — ouverture rose et carte animée</option>
-              <option value="animated">Faire-part animé — présentation seule</option>
+              {PRESENTATIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </div>
 

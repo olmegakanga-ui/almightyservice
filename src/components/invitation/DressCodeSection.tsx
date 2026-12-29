@@ -56,16 +56,16 @@ export default function DressCodeSection({ dressCode, dressColors }: Props) {
               <div
                 key={i}
                 style={{
-                  width:           '48px',
-                  height:          '48px',
+                  width:           '58px',
+                  height:          '58px',
                   borderRadius:    '50%',
-                  background:      color,
+                  background:      `linear-gradient(140deg, rgba(255,255,255,.28), rgba(255,255,255,0) 48%, rgba(0,0,0,.22)), ${color}`,
                   border:          '2px solid var(--gold)',
                   boxShadow:       '0 4px 20px rgba(0,0,0,0.3)',
                   opacity:         visible ? 1 : 0,
-                  transform:       visible ? 'scale(1)' : 'scale(0.6)',
-                  transition:      'all 0.6s cubic-bezier(0.16,1,0.3,1)',
-                  transitionDelay: i * 0.08 + 's',
+                  transform:       visible ? 'none' : 'translateY(-46px) scale(0.3)',
+                  transition:      'transform 0.75s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease',
+                  transitionDelay: 0.35 + i * 0.22 + 's',
                 }}
               />
             ))}

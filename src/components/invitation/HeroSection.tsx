@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { EventData, GuestData } from '@/types/invitation'
 import { ChevronDown } from 'lucide-react'
 import { parseEventDate } from '@/lib/date-utils'
@@ -8,13 +7,12 @@ import { parseEventDate } from '@/lib/date-utils'
 interface Props {
   event: EventData
   guest: GuestData
+  /** Devient vrai une fois l'ouverture terminée : les textes s'animent alors sous les yeux de l'invité. */
+  active: boolean
 }
 
-export default function HeroSection({ event, guest }: Props) {
-  const [mounted, setMounted] = useState(false)
+export default function HeroSection({ event, guest, active: mounted }: Props) {
   const { dayName: day, full: date, time } = parseEventDate(event.eventDate)
-
-  useEffect(() => { setMounted(true) }, [])
 
   // Cellules d'information — construites dynamiquement
   const infoCells: { label: string; value: string }[] = [
@@ -141,7 +139,7 @@ export default function HeroSection({ event, guest }: Props) {
           Préparez-vous à vivre des instants inoubliables en notre compagnie
         </p>
 
-        <div className="animate-bounce-arrow" style={{ opacity: mounted ? 0.6 : 0, transition: 'opacity 1s ease 2s' }}>
+        <div className="animate-bounce-arrow" style={{ display: 'flex', justifyContent: 'center', opacity: mounted ? 0.6 : 0, transition: 'opacity 1s ease 2s' }}>
           <ChevronDown size={28} color="var(--gold)" />
         </div>
       </div>

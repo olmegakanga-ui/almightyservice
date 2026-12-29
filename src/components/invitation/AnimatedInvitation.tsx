@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties } from 'react'
+import Petals from '@/components/invitation/Petals'
 import WaxEnvelope from '@/components/invitation/WaxEnvelope'
 import { EventData } from '@/types/invitation'
 import { parseEventDate } from '@/lib/date-utils'
@@ -16,7 +17,7 @@ function ink(hex: string) {
 }
 const SCENE_TIMING = [3900, 8400] // measured from the completed petal animation
 
-export default function AnimatedInvitation({ event, onReveal, children }: { event: EventData; onReveal?: () => void; children?: React.ReactNode }) {
+export default function AnimatedInvitation({ event, onReveal, full = false, children }: { event: EventData; onReveal?: () => void; full?: boolean; children?: React.ReactNode }) {
   const [phase, setPhase] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [run, setRun] = useState(0)
@@ -50,8 +51,9 @@ export default function AnimatedInvitation({ event, onReveal, children }: { even
           <p className="animated-message">{event.heroMessage || event.invitationText}</p>
         </div>
       </section>
-      <section className={`animated-scene couple ${phase === 3 ? 'visible' : ''}`} aria-hidden={phase !== 3}>
+      <section className={`animated-scene couple ${photo ? '' : 'no-photo'} ${phase === 3 ? 'visible' : ''}`} aria-hidden={phase !== 3}>
         <h2 className="animated-names">{event.groomName}<span>&amp;</span>{event.brideName}</h2>
+        {!photo && <><div className="animated-rule" /><p className="animated-message">se disent oui<br />le {date.dayNumber} {date.monthName} {date.year}</p></>}
         {photo && <img className="animated-cutout" src={event.coupleCutoutUrl!} alt={`${event.groomName} et ${event.brideName}`} onError={() => setPhotoFailed(true)} />}
       </section>
       <section className={`animated-scene details ${phase === 4 ? 'visible' : ''}`} aria-hidden={phase !== 4}>
@@ -62,8 +64,9 @@ export default function AnimatedInvitation({ event, onReveal, children }: { even
           <div className="animated-rule" /><p className="animated-venue">{event.venueName}</p><p className="animated-address">{event.venueAddress}</p>
         </div>
       </section>
+      {phase === 3 && !photo && <Petals count={18} />}
       <WaxEnvelope key={envelopeVersion} opening={phase !== 0} hidden={phase >= 2} groomName={event.groomName} brideName={event.brideName} onOpen={open} onReveal={() => setPhase(2)} />
-      {phase === 4 && <footer className="animated-footer"><p className="animated-brand">Almighty Service{children && ' · Infos ↓'}</p><button className="animated-replay" onClick={() => { setPlaying(false); setPhase(0); setEnvelopeVersion(v => v + 1) }}>Revoir l’invitation</button></footer>}
+      {phase === 4 && <footer className="animated-footer"><p className="animated-brand">Almighty Service{children && (full ? ' · Répondre ↓' : ' · Infos ↓')}</p><button className="animated-replay" onClick={() => { setPlaying(false); setPhase(0); setEnvelopeVersion(v => v + 1) }}>Revoir l’invitation</button></footer>}
     </div>
     {phase === 4 && children}
     <style>{`
@@ -89,6 +92,9 @@ export default function AnimatedInvitation({ event, onReveal, children }: { even
       .animated-scene h1 em { font:400 clamp(62px,15cqw,100px)/1.1 var(--font-script,Georgia),serif; }
       .animated-message { font:400 clamp(14px,3.5cqw,18px)/1.7 var(--font-display,Georgia),serif; margin:28px auto 0; max-width:340px; white-space:pre-line; }
       .animated-scene.couple { justify-content:flex-start; padding-top:12%; }
+      .animated-scene.couple.no-photo { justify-content:center; padding-top:10%; }
+      .no-photo .animated-names { font-size:clamp(58px,17cqw,110px); }
+      .no-photo .animated-message { margin-top:0; font-size:clamp(19px,5cqw,26px); font-style:italic; }
       .animated-names { position:relative; z-index:1; font:400 clamp(42px,11cqw,76px)/1.05 var(--font-script,Georgia),serif; margin:0; overflow-wrap:anywhere; }
       .animated-names span { display:block; font-size:.6em; margin:6px; }
       .animated-cutout { position:absolute; bottom:0; left:5%; width:90%; height:62%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 8px 12px #0002); }
