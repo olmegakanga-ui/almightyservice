@@ -6,7 +6,7 @@ import { createFilm, FILM, type Film } from '@/lib/save-the-date/film'
 import styles from './SaveTheDate.module.css'
 
 interface Props { token: string; config: SaveTheDateConfig; preview: boolean }
-type Stage = 'closed' | 'waiting' | 'playing' | 'choice' | 'form' | 'thanks' | 'no'
+type Stage = 'closed' | 'waiting' | 'playing' | 'choice' | 'form' | 'thanks'
 
 const longDay = (date: string) => formatDay(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -18,6 +18,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [firstName, setFirstName] = useState('')
+  const [coming, setComing] = useState(true)
 
   const canvas = useRef<HTMLCanvasElement>(null)
   const main   = useRef<HTMLVideoElement>(null)
@@ -89,9 +90,9 @@ export default function SaveTheDate({ token, config, preview }: Props) {
     const phone = String(data.get('phone') ?? '')
     const days = data.getAll('days').map(Number)
     const problem = name.length < 3 ? ['name', 'Écrivez votre nom complet.']
-      : !normalizePhone(phone) ? ['phone', 'Vérifiez votre numéro de téléphone.']
+      : (coming || phone.trim()) && !normalizePhone(phone) ? ['phone', 'Vérifiez votre numéro de téléphone.']
       : !data.get('side') ? ['side', 'Dites-nous qui vous invite.']
-      : config.askDays && !days.length ? ['days', 'Choisissez au moins un jour.'] : null
+      : coming && config.askDays && !days.length ? ['days', 'Choisissez au moins un jour.'] : null
     if (problem) {
       setError(problem[1])
       form.querySelector<HTMLInputElement>(`[name="${problem[0]}"]`)?.focus()
@@ -103,7 +104,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
       const response = await fetch('/api/save-the-date', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, name, phone, side: data.get('side'), days, website: data.get('website') }),
+        body: JSON.stringify({ token, attending: coming, name, phone, side: data.get('side'), days, website: data.get('website') }),
       })
       const result = await response.json().catch(() => null)
       if (!response.ok) { setError(result?.error ?? 'Votre réponse n’a pas pu être enregistrée. Réessayez.'); return }
@@ -115,6 +116,8 @@ export default function SaveTheDate({ token, config, preview }: Props) {
       setSending(false)
     }
   }
+
+  const answer = (yes: boolean) => { setComing(yes); setError(''); setStage('form') }
 
   const names = `${config.name1} & ${config.name2}`
 
@@ -140,6 +143,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
               <p key={i}><b>{longDay(item.date)}</b><br />{item.title}</p>
             ))}
             {config.place && <p><b>{config.place}</b></p>}
+            {config.theme.title && <p>Thème de la soirée : <b>{config.theme.title}</b>{config.theme.colors && <><br />Couleurs : <b>{config.theme.colors}</b></>}</p>}
           </div>
         )}
 
@@ -172,26 +176,27 @@ export default function SaveTheDate({ token, config, preview }: Props) {
 
         {stage === 'choice' && (
           <div className={styles.choice}>
-            <button type="button" className={styles.primary} onClick={() => { setError(''); setStage('form') }}>Oui, je serai là</button>
-            <button type="button" className={styles.text} onClick={() => setStage('no')}>Je ne pourrai pas venir</button>
+            <button type="button" className={styles.primary} onClick={() => answer(true)}>Oui, je serai là</button>
+            <button type="button" className={styles.text} onClick={() => answer(false)}>Je ne pourrai pas venir</button>
           </div>
         )}
 
         {stage === 'form' && (
           <form className={styles.sheet} onSubmit={submit} noValidate>
-            <h2>Votre présence</h2>
+            <h2>{coming ? 'Votre présence' : 'Vous nous manquerez'}</h2>
+            {!coming && <p>Laissez votre nom pour prévenir les mariés.</p>}
             <label htmlFor="std-name">Nom complet</label>
             <input id="std-name" name="name" type="text" autoComplete="name" maxLength={80} />
-            <label htmlFor="std-phone">Téléphone (WhatsApp)</label>
+            <label htmlFor="std-phone">Téléphone (WhatsApp){!coming && ', facultatif'}</label>
             <input id="std-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="08… ou +33…" />
             <fieldset>
-              <legend>Vous êtes invité(e) du côté</legend>
+              <legend>Vous êtes {coming ? 'invité(e) ' : ''}du côté</legend>
               <div className={styles.pair}>
                 <label><input type="radio" name="side" value="HOMME" /><span>Du marié</span></label>
                 <label><input type="radio" name="side" value="FEMME" /><span>De la mariée</span></label>
               </div>
             </fieldset>
-            {config.askDays && (
+            {coming && config.askDays && (
               <fieldset>
                 <legend>Vous serez là le</legend>
                 <div className={styles.pair}>
@@ -211,14 +216,14 @@ export default function SaveTheDate({ token, config, preview }: Props) {
           </form>
         )}
 
-        {(stage === 'thanks' || stage === 'no') && (
+        {stage === 'thanks' && (
           <div className={styles.sheet} role="status">
-            <h2>{stage === 'thanks' ? `Merci ${firstName} !` : 'Merci de nous avoir répondu'}</h2>
-            <p>{stage === 'thanks'
+            <h2>Merci {firstName} !</h2>
+            <p>{coming
               ? 'Votre réponse est bien arrivée. Les mariés vous enverront votre invitation plus tard, sur WhatsApp.'
-              : 'Vous nous manquerez. Nous penserons à vous ce jour-là.'}</p>
+              : 'Les mariés sont prévenus. Vous leur manquerez ce jour-là.'}</p>
             <button type="button" className={styles.back} onClick={() => setStage('choice')}>
-              {stage === 'thanks' ? 'Répondre pour une autre personne' : 'Changer ma réponse'}
+              {coming ? 'Répondre pour une autre personne' : 'Changer ma réponse'}
             </button>
           </div>
         )}

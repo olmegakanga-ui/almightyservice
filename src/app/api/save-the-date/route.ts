@@ -31,13 +31,16 @@ export async function POST(request: NextRequest) {
   const name = typeof body.name === 'string'
     ? body.name.normalize('NFC').replace(/[\p{C}<>]/gu, ' ').replace(/\s+/g, ' ').trim() : ''
   if (name.length < 3 || name.length > 80 || !/\p{L}/u.test(name)) return fail('Écrivez votre nom complet.', 400)
-  const phone = normalizePhone(body.phone)
-  if (!phone) return fail('Vérifiez votre numéro de téléphone.', 400)
+  // « Je ne pourrai pas venir » : le nom suffit, le téléphone est facultatif.
+  const attending = body.attending !== false
+  const noPhone = !attending && (typeof body.phone !== 'string' || !body.phone.trim())
+  const phone = noPhone ? '' : normalizePhone(body.phone)
+  if (phone === null) return fail('Vérifiez votre numéro de téléphone.', 400)
   if (!['HOMME', 'FEMME'].includes(body.side)) return fail('Choisissez le côté du marié ou de la mariée.', 400)
 
-  const days: number[] = page.config.askDays && Array.isArray(body.days)
+  const days: number[] = attending && page.config.askDays && Array.isArray(body.days)
     ? [1, 2].filter(day => body.days.includes(day)) : []
-  if (page.config.askDays && !days.length) return fail('Choisissez au moins un jour.', 400)
+  if (attending && page.config.askDays && !days.length) return fail('Choisissez au moins un jour.', 400)
 
   const db = createAdminClient() as any
   const address = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? ''
@@ -59,7 +62,9 @@ export async function POST(request: NextRequest) {
 
   // Même nom et même numéro : la réponse est mise à jour, pas doublée.
   const { error } = await db.from('save_the_date_responses').upsert({
-    event_id: page.eventId, full_name: name, name_key: name.toLocaleLowerCase('fr'), phone, side: body.side, days, ip_hash,
+    event_id: page.eventId, full_name: name, name_key: name.toLocaleLowerCase('fr'), phone, side: body.side, days, ip_hash, attending,
+    // Une absence efface le choix solo ou couple ; un « oui » n'y touche pas.
+    ...(attending ? {} : { party: null }),
   }, { onConflict: 'event_id,phone,name_key' })
   if (error) {
     console.error('Erreur save the date:', error.message)

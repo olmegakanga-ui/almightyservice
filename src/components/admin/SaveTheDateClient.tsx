@@ -18,6 +18,7 @@ export interface Answer {
   side: 'HOMME' | 'FEMME'
   days: number[]
   party: 'solo' | 'couple' | null
+  attending: boolean
   guest_id: string | null
   created_at: string
 }
@@ -34,7 +35,7 @@ interface Props {
 }
 
 const FILTERS = [
-  ['all', 'Toutes'], ['todo', 'À décider'], ['solo', 'Solo'], ['couple', 'Couple'], ['HOMME', 'Côté marié'], ['FEMME', 'Côté mariée'],
+  ['all', 'Toutes'], ['todo', 'À décider'], ['solo', 'Solo'], ['couple', 'Couple'], ['HOMME', 'Côté marié'], ['FEMME', 'Côté mariée'], ['no', 'Ne viennent pas'],
 ] as const
 type Filter = typeof FILTERS[number][0]
 
@@ -56,19 +57,25 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
 
   const samePhone = useMemo(() => {
     const seen = new Map<string, number>()
-    answers.forEach(a => seen.set(a.phone, (seen.get(a.phone) ?? 0) + 1))
+    answers.forEach(a => { if (a.phone) seen.set(a.phone, (seen.get(a.phone) ?? 0) + 1) })
+    return seen
+  }, [answers])
+
+  const sameName = useMemo(() => {
+    const seen = new Map<string, number>()
+    answers.forEach(a => seen.set(plain(a.full_name), (seen.get(plain(a.full_name)) ?? 0) + 1))
     return seen
   }, [answers])
 
   const total = (test: (a: Answer) => boolean) => answers.filter(test).length
-  const solo = total(a => a.party === 'solo'), couple = total(a => a.party === 'couple'), todo = answers.length - solo - couple
+  const solo = total(a => a.party === 'solo'), couple = total(a => a.party === 'couple'), yes = total(a => a.attending), todo = yes - solo - couple
   const ready = total(a => a.party !== null && !a.guest_id)
   const seatsOn = (day: number) => answers.reduce((sum, a) => sum + (a.days.includes(day) ? (a.party === 'couple' ? 2 : a.party === 'solo' ? 1 : 0) : 0), 0)
 
   const query = plain(search.trim())
   const digits = search.replace(/\D/g, '').replace(/^0/, '')
   const visible = answers.filter(a =>
-    (filter === 'all' || (filter === 'todo' ? a.party === null : a.party === filter || a.side === filter))
+    (filter === 'all' || (filter === 'no' ? !a.attending : filter === 'todo' ? a.attending && a.party === null : a.party === filter || a.side === filter))
     && (!query || plain(a.full_name).includes(query) || (digits.length > 2 && a.phone.includes(digits))))
 
   const decide = async (answer: Answer, party: Answer['party']) => {
@@ -103,8 +110,8 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
 
   const exportCsv = () => {
     const cell = (value: string) => `"${(/^[=+\-@\t]/.test(value) && !/^\+\d+$/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`
-    const rows = [['Nom', 'Téléphone', 'Côté', 'Solo ou couple', ...(askDays ? ['Jours'] : []), 'Répondu le', 'Dans la liste des invités']]
-    answers.forEach(a => rows.push([a.full_name, a.phone, a.side === 'HOMME' ? 'Marié' : 'Mariée', a.party === 'solo' ? 'Solo' : a.party === 'couple' ? 'Couple' : 'À décider',
+    const rows = [['Nom', 'Réponse', 'Téléphone', 'Côté', 'Solo ou couple', ...(askDays ? ['Jours'] : []), 'Répondu le', 'Dans la liste des invités']]
+    answers.forEach(a => rows.push([a.full_name, a.attending ? 'Oui' : 'Non', a.phone, a.side === 'HOMME' ? 'Marié' : 'Mariée', a.party === 'solo' ? 'Solo' : a.party === 'couple' ? 'Couple' : a.attending ? 'À décider' : '',
       ...(askDays ? [a.days.map(d => shortDay(dates[d - 1])).join(' + ')] : []), new Date(a.created_at).toLocaleDateString('fr-FR'), a.guest_id ? 'Oui' : 'Non']))
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(row => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
     const anchor = document.createElement('a')
@@ -123,7 +130,8 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
         : <p className={styles.empty}>Le save the date n’est pas encore préparé.{admin && ' Commencez par la page Réglages.'}</p>}
 
       <div className={styles.stats}>
-        <div><b>{answers.length}</b>réponses « oui »</div>
+        <div><b>{yes}</b>« oui »</div>
+        <div><b>{answers.length - yes}</b>ne viennent pas</div>
         <div><b>{todo}</b>à décider</div>
         <div><b>{solo + 2 * couple}</b>places : {solo} solo, {couple} couple{couple > 1 ? 's' : ''}</div>
         {askDays && <div><b>{seatsOn(1)} / {seatsOn(2)}</b>places le {shortDay(dates[0])} / le {shortDay(dates[1])}</div>}
@@ -158,14 +166,17 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
             <div className={styles.who}>
               <b>{answer.full_name}</b>
               <span>
-                <a href={`https://wa.me/${answer.phone.slice(1)}`} target="_blank" rel="noreferrer">{answer.phone}</a>
-                {' · '}{answer.side === 'HOMME' ? 'côté marié' : 'côté mariée'}
+                {answer.phone && <><a href={`https://wa.me/${answer.phone.slice(1)}`} target="_blank" rel="noreferrer">{answer.phone}</a>{' · '}</>}
+                {answer.side === 'HOMME' ? 'côté marié' : 'côté mariée'}
                 {askDays && answer.days.length > 0 && ` · ${answer.days.map(d => shortDay(dates[d - 1])).join(' et ')}`}
               </span>
               {(samePhone.get(answer.phone) ?? 0) > 1 && <em>Même numéro qu’une autre réponse</em>}
+              {(sameName.get(plain(answer.full_name)) ?? 0) > 1 && <em>Même nom qu’une autre réponse</em>}
             </div>
             <div className={styles.actions}>
-              {answer.guest_id
+              {!answer.attending
+                ? <span className={styles.absent}>Ne viendra pas{answer.guest_id ? ', mais reste dans les invités' : ''}</span>
+                : answer.guest_id
                 ? <span className={styles.done}>{answer.party === 'couple' ? 'Couple' : 'Solo'}, dans les invités</span>
                 : (
                   <div className={styles.choice} role="group" aria-label={`Solo ou couple pour ${answer.full_name}`}>

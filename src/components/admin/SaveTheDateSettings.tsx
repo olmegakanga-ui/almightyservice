@@ -151,6 +151,13 @@ export default function SaveTheDateSettings({ eventId, groom, bride, date }: Pro
       </div>
       <label className={styles.field}>Ville ou lieu<input type="text" maxLength={30} value={config.place} placeholder="Kinshasa" onChange={e => set({ place: e.target.value })} /></label>
 
+      <h2>Thème de la soirée</h2>
+      <div className={styles.duo}>
+        <label className={styles.field}>Thème<input type="text" maxLength={40} value={config.theme.title} placeholder="Chic et sophistiquée" onChange={e => set({ theme: { ...config.theme, title: e.target.value } })} /></label>
+        <label className={styles.field}>Couleurs<input type="text" maxLength={40} value={config.theme.colors} placeholder="Wine Burgundy & Black" onChange={e => set({ theme: { ...config.theme, colors: e.target.value } })} /></label>
+      </div>
+      <p className={styles.help}>Laissez le thème vide pour retirer cette scène du film.</p>
+
       <h2>Photos</h2>
       {PHOTOS.map(([key, label]) => (
         <div key={key} className={styles.photo}>
