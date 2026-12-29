@@ -27,7 +27,7 @@ export default function SealedIntro({ groomName, brideName, guestName, themeColo
   const canvas = useRef<HTMLCanvasElement>(null)
   const video  = useRef<HTMLVideoElement>(null)
   const film   = useRef<Promise<EnvelopeFilm | null>>(null)
-  const openedAt = useRef(0)
+  const [since, setSince] = useState<number | null>(null)
 
   useEffect(() => {
     let gone = false
@@ -41,7 +41,7 @@ export default function SealedIntro({ groomName, brideName, guestName, themeColo
   useEffect(() => {
     if (stage !== 'open' && stage !== 'leaving') return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(stage === 'open' ? () => setStage('leaving') : onComplete, stage === 'leaving' ? 800 : plain || still ? 6000 : DURATION)
+    const timer = window.setTimeout(stage === 'open' ? () => setStage('leaving') : onComplete, stage === 'leaving' ? 800 : plain || still ? 8000 : DURATION)
     return () => window.clearTimeout(timer)
   }, [stage, plain, onComplete])
 
@@ -53,20 +53,18 @@ export default function SealedIntro({ groomName, brideName, guestName, themeColo
       film.current!.then(result => (result ? result.play().then(() => true) : false)).catch(() => false), late,
     ])
     if (!started) setPlain(true)
-    openedAt.current = Date.now()
+    setSince(performance.now())
     setStage('open')
   }
 
   // Une fois la carte lisible, toucher l'écran mène directement à l'invitation.
-  const skip = () => { if (stage === 'open' && Date.now() - openedAt.current > (plain ? 1500 : 5500)) setStage('leaving') }
+  const skip = () => { if (stage === 'open' && since !== null && performance.now() - since > (plain ? 3500 : 5500)) setStage('leaving') }
 
   const vars = {
     '--paper':     mixColor(themeColor, 88, '#120a0a'),
     '--paper-low': mixColor(themeColor, 60, '#120a0a'),
     '--ink':       mixColor(themeColor, 34, '#2a1c19'),
     '--line':      mixColor(themeColor, 45, '#a8834a'),
-    '--wing':      mixColor(themeColor, 26, '#ffe9dc'),
-    '--wing-deep': mixColor(themeColor, 58, '#f3c9b4'),
   } as CSSProperties
 
   return (
@@ -74,19 +72,16 @@ export default function SealedIntro({ groomName, brideName, guestName, themeColo
       <video ref={video} className={styles.source} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
       <canvas ref={canvas} className={styles.canvas} width={864} height={1536} aria-hidden="true" />
 
+      <Butterfly color={themeColor} since={since} leaving={stage === 'leaving'} />
       {(stage === 'open' || stage === 'leaving') && (
-        <>
-          <span className={styles.flight}><Butterfly shadow /></span>
-          <span className={styles.flight}><Butterfly /></span>
-          <div className={styles.letter} role="status">
-            <small>Invitation</small>
-            {showCouple && <b>{groomName}<br /><i>&amp;</i><br />{brideName}</b>}
-            <em>{envelopeMessage?.trim() || 'vous prient de leur faire l’honneur'}</em>
-            <span className={styles.rule} />
-            <strong>{guestName}</strong>
-            {showBranding && <p>AlmightyService</p>}
-          </div>
-        </>
+        <div className={styles.letter} role="status">
+          <small>Invitation</small>
+          {showCouple && <b>{groomName}<br /><i>&amp;</i><br />{brideName}</b>}
+          <em>{envelopeMessage?.trim() || 'vous prient de leur faire l’honneur'}</em>
+          <span className={styles.rule} />
+          <strong>{guestName}</strong>
+          {showBranding && <p>AlmightyService</p>}
+        </div>
       )}
 
       <button type="button" className={styles.seal} onClick={open} disabled={stage !== 'closed'} aria-label={`Ouvrir l’invitation de ${guestName}`}>
