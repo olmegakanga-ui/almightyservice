@@ -1,0 +1,10 @@
+.rain { position: fixed; z-index: 10000; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none }
+.rain i { position: absolute; top: -50px; opacity: 0; background: url('/images/intro-ivory-petal.webp') center / contain no-repeat; animation-name: fall; animation-timing-function: linear; animation-fill-mode: both }
+@keyframes fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) }
+  8% { opacity: 1 }
+  50% { transform: translate(var(--drift), 55vh) rotate(calc(var(--turn) / 2)) }
+  85% { opacity: 1 }
+  100% { opacity: 0; transform: translate(0, 112vh) rotate(var(--turn)) }
+}
+@media (prefers-reduced-motion: reduce) { .rain { display: none } }

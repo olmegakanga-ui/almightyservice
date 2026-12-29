@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Check, X, Clock, ArrowRight } from 'lucide-react'
+import Petals from './Petals'
+import { X, Clock, ArrowRight } from 'lucide-react'
 import { parseEventDate } from '@/lib/date-utils'
 
 interface Props {
@@ -33,6 +34,7 @@ export default function RsvpSection({
 }: Props) {
   const [status, setStatus] = useState<Status>(initialStatus)
   const [loading, setLoading] = useState(false)
+  const [party, setParty]     = useState(0)
   const [error, setError]     = useState<string | null>(null)
   const sectionRef            = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
@@ -61,6 +63,7 @@ export default function RsvpSection({
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur réseau')
       setStatus(next)
+      if (next === 'confirmed') setParty(n => n + 1)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')
     } finally {
@@ -76,6 +79,12 @@ export default function RsvpSection({
       ref={sectionRef}
       style={{ padding: '100px 24px', position: 'relative' }}
     >
+      <style>{`
+        .rsvp-tick { stroke-dasharray: 24; animation: rsvp-tick .7s ease .35s backwards; }
+        @keyframes rsvp-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+        @keyframes rsvp-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .rsvp-tick { animation: none; } }
+      `}</style>
       <div
         style={{
           position:  'absolute',
@@ -254,6 +263,7 @@ export default function RsvpSection({
           <div role="status" style={{
             padding:      '48px 32px',
             borderRadius: '24px',
+            animation:    party ? 'rsvp-pop 0.7s cubic-bezier(0.34,1.56,0.64,1)' : undefined,
             background:   'rgba(90,138,106,0.08)',
             border:       '1px solid rgba(90,138,106,0.25)',
           }}>
@@ -268,7 +278,9 @@ export default function RsvpSection({
               justifyContent: 'center',
               margin:         '0 auto 24px',
             }}>
-              <Check size={28} color="#7EC89A" />
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7EC89A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" className={party ? 'rsvp-tick' : undefined} />
+              </svg>
             </div>
             <p className="font-display" style={{ fontSize: '1.6rem', color: '#7EC89A', marginBottom: '8px' }}>
               Présence confirmée
@@ -344,6 +356,7 @@ export default function RsvpSection({
           </div>
         )}
       </div>
+      {party > 0 && <Petals key={party} count={34} />}
     </section>
   )
 }

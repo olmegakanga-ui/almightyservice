@@ -1,0 +1,50 @@
+.scene { position: fixed; z-index: 9999; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: linear-gradient(150deg, var(--paper), var(--paper-low)); transition: background 0.6s }
+.source { position: absolute; width: 2px; height: 2px; opacity: 0.01; pointer-events: none }
+.canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease }
+@media (min-aspect-ratio: 3/4) { .canvas { object-fit: contain; background: var(--paper-low) } }
+/* La lumière entre : le papier s'éclaircit avant l'arrivée du texte. */
+.open::before, .leaving::before { content: ''; position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(160deg, #fffaf1, #efe6d9 60%, #e6dccd); opacity: 0; animation: light 2.6s ease 3.1s both }
+@keyframes light { to { opacity: 0.8 } }
+.leaving { opacity: 0; transition: opacity 0.8s ease }
+
+.seal { position: absolute; z-index: 5; top: 53%; left: 50%; width: 32vw; height: 32vw; max-width: 140px; max-height: 140px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent }
+.seal:focus-visible { outline: 3px solid #fff4e2; outline-offset: 6px }
+.seal::after { content: ''; position: absolute; top: 5%; right: 5%; bottom: 5%; left: 5%; border-radius: 50%; border: 2px solid #f0d3a0; animation: call 2.4s ease-out 1s infinite both }
+.seal img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(3px 9px 8px rgba(0, 0, 0, 0.45)) }
+.seal img:first-of-type { clip-path: polygon(-20% -20%, 56% -20%, 46% 32%, 57% 55%, 45% 78%, 52% 130%, -20% 130%) }
+.seal img:last-of-type { clip-path: polygon(56% -20%, 130% -20%, 130% 130%, 52% 130%, 45% 78%, 57% 55%, 46% 32%) }
+@keyframes call { 0% { opacity: 0 } 15% { opacity: 0.85; transform: scale(0.95) } 75%, 100% { opacity: 0; transform: scale(1.6) } }
+.hint { position: absolute; z-index: 4; left: 20px; right: 20px; bottom: 9%; margin: 0; text-align: center; font-family: var(--font-body); font-size: 15px; letter-spacing: 0.04em; color: #fff8ee; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.6) }
+
+.open .seal, .leaving .seal { pointer-events: none; animation: gone 0.01s 1.2s both }
+.open .seal::after, .leaving .seal::after, .waiting .seal::after { display: none }
+.open .seal img:first-of-type { animation: fall-left 1.1s cubic-bezier(0.35, 0, 0.8, 0.9) both }
+.open .seal img:last-of-type { animation: fall-right 1.1s cubic-bezier(0.35, 0, 0.8, 0.9) both }
+.waiting .seal { transform: translate(-50%, -50%) scale(0.95) }
+@keyframes gone { to { visibility: hidden } }
+@keyframes fall-left { 18% { transform: rotate(-3deg) translateX(-4%) } 70% { opacity: 1 } to { opacity: 0; transform: translate(-70%, 260%) rotate(-95deg) } }
+@keyframes fall-right { 18% { transform: rotate(3deg) translateX(4%) } 70% { opacity: 1 } to { opacity: 0; transform: translate(70%, 270%) rotate(80deg) } }
+
+/* Papillon : placé et animé image par image dans Butterfly.tsx. */
+.butterfly { position: absolute; z-index: 3; top: 0; left: 0; opacity: 0; pointer-events: none; will-change: transform }
+
+.letter { position: absolute; z-index: 2; top: 36%; right: 8%; bottom: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); overflow: hidden }
+.letter > * { opacity: 0; animation: ink 1.5s ease both }
+.letter small { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.34em; text-indent: 0.34em; text-transform: uppercase; animation-delay: 3.9s }
+.letter b { margin: 14px 0 12px; font-family: var(--font-script); font-weight: 400; font-size: 46px; font-size: clamp(38px, 12vw, 56px); line-height: 1.02; overflow-wrap: anywhere; animation-delay: 4.3s; animation-duration: 2s }
+.letter b i { font-size: 0.62em; font-style: normal }
+.letter em { max-width: 340px; font-family: var(--font-display); font-size: 19px; line-height: 1.45; white-space: pre-line; animation-delay: 5.1s }
+.rule { flex: none; width: 76px; height: 1px; margin: 20px 0 16px; background: var(--line); animation-delay: 5.5s !important }
+.letter strong { font-family: var(--font-script); font-weight: 400; font-size: 31px; line-height: 1.2; overflow-wrap: anywhere; animation-delay: 5.8s }
+.letter p { margin: auto 0 0; font-family: var(--font-script); font-size: 18px; animation-delay: 6.6s; animation-name: brand }
+@keyframes ink { from { opacity: 0; filter: blur(9px); -webkit-filter: blur(9px); transform: translateY(8px) } to { opacity: 1; filter: blur(0); -webkit-filter: blur(0); transform: none } }
+@keyframes brand { from { opacity: 0 } to { opacity: 0.6 } }
+
+/* Sans film ou sans animations : la carte apparaît en fondu sur un papier ivoire. */
+.open.plain, .leaving.plain { background: linear-gradient(165deg, #f6efe4, #e2d8ca) }
+.plain .canvas { opacity: 0 }
+.plain .letter > * { animation-delay: 2.6s !important; animation-duration: 0.9s }
+@media (prefers-reduced-motion: reduce) {
+  .seal::after { animation: none }
+}
+@media (max-height: 600px) { .letter { top: 36% } .letter b { font-size: 34px; margin: 8px 0 } .rule { margin: 12px 0 10px } }

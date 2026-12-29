@@ -50,6 +50,7 @@ export default async function InvitationPage({
 
   const event: EventData = {
     presentationStyle: data.presentationStyle,
+    film: data.film,
     coupleCutoutUrl: data.coupleCutoutUrl,
     id:                  data.eventId,
     groomName:           data.groomName,

@@ -5,6 +5,19 @@ function channels(hex: string) {
   return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16))
 }
 
+const luminance = (hex: string) => {
+  const [r, g, b] = channels(hex).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Teinte lisible sur les fonds sombres : la première couleur assez claire, sinon la dernière éclaircie. */
+export function readableAccent(...colors: string[]) {
+  const light = colors.find(color => luminance(color) > 0.17)
+  if (light) return light
+  const mixed = channels(colors[colors.length - 1]).map(c => Math.round(c * 0.35 + 235 * 0.65).toString(16).padStart(2, '0'))
+  return `#${mixed.join('')}`
+}
+
 /**
  * Équivalent de `color-mix(in srgb, color percent%, base)`, calculé en
  * JavaScript car la fonction CSS n'existe pas avant iOS 16.2.

@@ -1,9 +1,13 @@
+import type { PresentationStyle } from '@/lib/presentation'
+import type { SaveTheDateConfig } from '@/lib/save-the-date/config'
+
 export type RsvpStatus = 'pending' | 'confirmed' | 'declined'
 export type GiftChoice = 'envelope' | 'present' | null
 
 export interface EventData {
+  film?: SaveTheDateConfig | null
   coupleCutoutUrl?: string | null
-  presentationStyle?:   'classic' | 'floral' | 'animated'
+  presentationStyle?:   PresentationStyle
   id:                   string
   groomName:            string
   brideName:            string

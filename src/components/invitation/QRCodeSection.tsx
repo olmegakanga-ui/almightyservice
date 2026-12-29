@@ -128,7 +128,10 @@ export default function QRCodeSection({
           {/* QR Code */}
           <div
             id="qr-canvas"
+            className={visible ? 'qr-reveal' : undefined}
             style={{
+              position:       'relative',
+              overflow:       'hidden',
               display:        'inline-flex',
               flexDirection:  'column',
               alignItems:     'center',
@@ -278,6 +281,14 @@ export default function QRCodeSection({
       </div>
 
       <style>{`
+        /* Un voile blanc bordé d'or descend et découvre le code. Sans animation, le code reste visible. */
+        .qr-reveal::after {
+          content: ''; position: absolute; left: 0; right: 0; top: 0; height: 100%;
+          background: white; border-top: 3px solid var(--gold); box-shadow: 0 -12px 22px var(--gold-border);
+          transform: translateY(118%); animation: qr-unveil 1.7s cubic-bezier(.45,0,.3,1) .45s backwards;
+        }
+        @keyframes qr-unveil { from { transform: translateY(0); } to { transform: translateY(118%); } }
+        @media (prefers-reduced-motion: reduce) { .qr-reveal::after { animation: none; } }
         @keyframes spin {
           from { transform: rotate(0deg); }
           to   { transform: rotate(360deg); }

@@ -1,5 +1,6 @@
 'use client'
 
+import { PRESENTATIONS, PRESENTATION_HELP, type PresentationStyle } from '@/lib/presentation'
 import InvitationLimitSettings from '@/components/admin/InvitationLimitSettings'
 import ReceptionMusicSettings from '@/components/admin/ReceptionMusicSettings'
 import { cleanGenres, giftMode, giftModes, giftSettings, type GiftMode, type PreferredGift } from '@/lib/reception'
@@ -42,7 +43,7 @@ interface Event {
   hero_message:              string
   end_message:               string
   theme_name:                string
-  presentation_style?:       'classic' | 'floral' | 'animated'
+  presentation_style?:       PresentationStyle
   dress_code?:               string
   dress_colors?:             string[]
   rsvp_deadline:             string
@@ -895,11 +896,9 @@ export default function SettingsClient({ event }: Props) {
           <div>
             <label style={labelStyle}>Présentation de l’invitation</label>
             <select style={inputStyle} value={form.presentation_style} onChange={e => set('presentation_style', e.target.value)}>
-              <option value="classic">Classique — enveloppe dorée</option>
-              <option value="floral">Florale — ouverture rose et carte animée</option>
-              <option value="animated">Faire-part animé — présentation seule</option>
+              {PRESENTATIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
-            <p style={{ fontSize: '0.75rem', opacity: .6, marginTop: 8 }}>Ce choix s’applique aux liens existants de ce mariage. Le faire-part animé affiche uniquement la présentation, sans RSVP, QR code, boissons, livre d’or ou carte. Les autres paramètres restent enregistrés.</p>
+            <p style={{ fontSize: '0.75rem', opacity: .6, marginTop: 8 }}>Ce choix s’applique aux liens existants de ce mariage. {PRESENTATION_HELP[form.presentation_style as PresentationStyle]}</p>
           </div>
           <div className="duo-grid">
             <div>

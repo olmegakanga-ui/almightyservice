@@ -19,7 +19,10 @@ const SCRIPT = '400 $px "Pinyon Script",cursive', SERIF = '600 $px "Bodoni Moda"
 const VIDEO = 0, PHOTO = 1, CARD = 2, SUPPORT = 3, SUPPORT_2 = 4
 
 // Ordre des plans : titre, première date, deuxième date, thème, prénoms, tirages, cadre
-const THEME = 3, PRINTS = 5
+const DAYS = 1, THEME = 3, NAMES = 4, PRINTS = 5
+
+/** Version « invitation » du film : adressée à un invité, pour une seule date. */
+export interface FilmInvite { guest: string; date: string; time: string; venue: string }
 
 /** Homographie de l'image vers le carré unité, à partir des quatre coins du support. */
 function toUnit([x0, y0, x1, y1, x2, y2, x3, y3]: Quad) {
@@ -56,13 +59,26 @@ function sheet(w: number, h: number, width: number, height: number, lines: Line[
   return canvas
 }
 
-function sheets(config: SaveTheDateConfig, track: Track) {
+/** Coupe un nom long en deux lignes à peu près égales. */
+function twoLines(text: string) {
+  const words = text.split(' ')
+  if (text.length < 15 || words.length < 2) return [text]
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+  return cuts.reduce((best, cut) => (Math.abs(cut[0].length - cut[1].length) < Math.abs(best[0].length - best[1].length) ? cut : best))
+}
+
+function sheets(config: SaveTheDateConfig, track: Track, invite?: FilmInvite) {
   const { name1, name2, place, events } = config
   const wine = '#6d0c2e', dark = '#3a2229'
   const size = (i: number) => [track.plans[i].w, track.plans[i].h] as const
   const month = { month: 'long', year: 'numeric' } as const
 
-  const title = sheet(...size(0), 1024, 1024, [
+  const guest = invite ? twoLines(invite.guest) : []
+  const title = invite ? sheet(...size(0), 1024, 1024, [
+    ['Invitation', SCRIPT, 215, 275], ['-', '', 150, 350], ['pour', SANS, 54, 450],
+    ...guest.map((row, m): Line => [row, SERIF, guest.length > 1 ? 96 : 112, (guest.length > 1 ? 565 : 615) + m * 112]),
+    ['au mariage de', SANS, 50, 790], [`${name1} & ${name2}`, SCRIPT, 125, 925],
+  ]) : sheet(...size(0), 1024, 1024, [
     ['Save', SCRIPT, 320, 290], ['the', SCRIPT, 125, 410], ['Date', SCRIPT, 320, 635], ['-', '', 150, 720],
     [bothDates(config), SERIF, 86, 835], [place, SANS, 56, 935],
   ])
@@ -95,6 +111,13 @@ function sheets(config: SaveTheDateConfig, track: Track) {
   ])
 
   const lines: Line[] = [[`${name1} & ${name2}`, SCRIPT, 116, 106, '#7a0f34'], ['-', '', 90, 137, '#a8743f']]
+  if (invite) {
+    lines.push(
+      [formatDay(invite.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), SERIF, 62, 225, '#2b1219'],
+      [`à ${invite.time}`, SANS, 46, 290, '#5e2338'], [invite.venue, SERIF, 54, 385, '#7a0f34'], [invite.guest, SCRIPT, 78, 485, '#5e2338'],
+    )
+    return { shots: [title, ...days, theme, names], card: sheet(1.9, 1.02, 2048, 1024, lines) }
+  }
   let y = 200
   for (const { date, title: label } of events) {
     lines.push([formatDay(date, { day: 'numeric', ...month }), SERIF, 58, y, '#1c0a10'])
@@ -117,7 +140,7 @@ export interface Film {
 }
 
 /** Prépare le film. Rejette si le navigateur ne sait pas l'afficher. */
-export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoElement, loop: HTMLVideoElement, config: SaveTheDateConfig): Promise<Film> {
+export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoElement, loop: HTMLVideoElement, config: SaveTheDateConfig, invite?: FilmInvite): Promise<Film> {
   const context = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false })
   if (!context) throw new Error('WebGL indisponible')
   const gl: WebGLRenderingContext = context
@@ -189,7 +212,7 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.bindTexture(gl.TEXTURE_2D, image)
   }
-  const { shots, card } = sheets(config, track)
+  const { shots, card } = sheets(config, track, invite)
   const supports = shots.map(texture), framed = texture(frame), first = texture(print1), second = texture(print2)
   const picture = texture()
   gl.uniform1i(u.pl, SUPPORT); gl.uniform1i(u.pm, SUPPORT_2)
@@ -197,6 +220,10 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
 
   const finalStart = track.plans.length * SHOT
   let current = main
+  // Plans non montrés : thème absent, et pour une invitation l'autre date et le livret.
+  const skipped = new Set<number>()
+  if (!config.theme.title) skipped.add(THEME)
+  if (invite) skipped.add(invite.date === config.events[0].date ? DAYS + 1 : DAYS).add(NAMES)
 
   const draw = (time: number) => {
     if (current.readyState < 2) return
@@ -233,9 +260,9 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
   }
   const follow = (video: HTMLVideoElement, id: number) => next(video, time => {
     if (id !== run || video !== current) return
-    // Sans thème, le film passe directement au plan suivant.
-    if (video === main && !config.theme.title && Math.floor((time * FPS + 0.02) / SHOT) === THEME) {
-      main.currentTime = ((THEME + 1) * SHOT + 0.5) / FPS
+    const shot = Math.floor((time * FPS + 0.02) / SHOT)
+    if (video === main && skipped.has(shot)) {
+      if (!main.seeking) main.currentTime = ((shot + 1) * SHOT + 0.5) / FPS
     } else draw(video === loop ? 999 : time)
     follow(video, id)
   })

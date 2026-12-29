@@ -1,3 +1,6 @@
+import { loadFilmConfig } from '@/lib/save-the-date/load'
+import type { SaveTheDateConfig } from '@/lib/save-the-date/config'
+import { readPresentation, type PresentationStyle } from '@/lib/presentation'
 import { cleanGenres } from '@/lib/reception'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -5,7 +8,8 @@ import { DrinkCategory, ProgramItem } from '@/types/database.types'
 
 export interface FullInvitationData {
   coupleCutoutUrl: string | null
-  presentationStyle:   'classic' | 'floral' | 'animated'
+  presentationStyle:   PresentationStyle
+  film:                SaveTheDateConfig | null
   eventId:             string
   groomName:           string
   brideName:           string
@@ -110,6 +114,9 @@ export async function getInvitationByToken(
   const { data: guestbook } = await db.from('guestbook_entries').select('message').eq('guest_id', guest.id).single()
   const { data: gift }      = await db.from('gift_choices').select('gift_type').eq('guest_id', guest.id).single()
 
+  const style = readPresentation(event.presentation_style)
+  const film  = style === 'film' ? await loadFilmConfig(event) : null
+
   const rawDrinks = event.drink_options_json
   const drinkOptions: DrinkCategory[] = Array.isArray(rawDrinks)
     ? rawDrinks.map((cat: any) => ({
@@ -119,7 +126,8 @@ export async function getInvitationByToken(
     : []
 
   return {
-    presentationStyle: event.presentation_style === 'animated' ? 'animated' : event.presentation_style === 'floral' ? 'floral' : 'classic',
+    presentationStyle: style === 'film' && !film ? 'sealed' : style,
+    film,
     coupleCutoutUrl: event.couple_cutout_url ?? null,
     eventId:             event.id,
     groomName:           event.groom_name,
@@ -140,7 +148,7 @@ export async function getInvitationByToken(
     drinkOptions,
     themeColor:          event.theme_color_primary   ?? '#C9A96E',
     themeColorSecondary: event.theme_color_secondary ?? '#D4B483',
-    musicUrl:            event.music_url             ?? null,
+    musicUrl:            event.music_url || film?.music.url || null,
     musicVolume:         event.music_volume          ?? 30,
     receptionGenres: cleanGenres(event.reception_genres),
     receptionTitle: event.reception_title?.trim(),

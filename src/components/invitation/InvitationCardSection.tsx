@@ -33,7 +33,7 @@ export default function InvitationCardSection({ event, guest }: Props) {
 
           {/* Colonne gauche — texte invitation */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateX(0)' : 'translateX(-30px)', transition: 'all 1s cubic-bezier(0.16,1,0.3,1)' }}>
-            <p aria-hidden="true" className="font-display invitation-section-number" />
+            <p aria-hidden="true" className="font-display invitation-section-number" style={{ textAlign: 'left' }} />
             <p className="label-overline" style={{ marginBottom: '24px', opacity: 0.9 }}>Invitation</p>
 
             <h2 className="font-script" style={{ fontSize: 'clamp(40px, 5vw, 64px)', color: 'white', lineHeight: 1.1, marginBottom: '32px', textShadow: '0 2px 20px rgba(0,0,0,0.5)' }}>
@@ -71,28 +71,32 @@ export default function InvitationCardSection({ event, guest }: Props) {
 
           {/* Colonne droite — programme */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateX(0)' : 'translateX(30px)', transition: 'all 1s cubic-bezier(0.16,1,0.3,1) 0.15s' }}>
-            <p aria-hidden="true" className="font-display invitation-section-number" />
+            <p aria-hidden="true" className="font-display invitation-section-number" style={{ textAlign: 'left' }} />
             <p className="label-overline" style={{ marginBottom: '40px', opacity: 0.9 }}>Programme du jour</p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+            {/* Ligne du temps : elle se trace, puis chaque étape apparaît */}
+            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
+              {event.programItems.length > 1 && (
+                <span aria-hidden="true" style={{ position: 'absolute', left: '87px', top: '38px', bottom: '38px', width: '1px', background: 'linear-gradient(var(--gold), var(--gold-border))', transformOrigin: 'top', transform: visible ? 'scaleY(1)' : 'scaleY(0)', transition: `transform ${0.6 + event.programItems.length * 0.35}s ease-in-out 0.4s` }} />
+              )}
               {event.programItems.map((item, idx) => (
                 <div
                   key={idx}
                   style={{
                     display:             'grid',
-                    gridTemplateColumns: '80px 1fr',
-                    gap:                 '24px',
+                    gridTemplateColumns: '72px 31px 1fr',
+                    alignItems:          'center',
                     padding:             '24px 0',
-                    borderBottom:        idx < event.programItems.length - 1 ? '1px solid rgba(201,169,110,0.2)' : 'none',
                     opacity:             visible ? 1 : 0,
-                    transform:           visible ? 'translateY(0)' : 'translateY(20px)',
-                    transition:          `all 0.8s cubic-bezier(0.16,1,0.3,1) ${0.3 + idx * 0.1}s`,
+                    transform:           visible ? 'none' : 'translateX(26px)',
+                    transition:          `all 0.9s cubic-bezier(0.16,1,0.3,1) ${0.5 + idx * 0.35}s`,
                   }}
                 >
-                  <p className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', opacity: 1, paddingTop: '2px', fontWeight: 500 }}>
+                  <p className="font-display" style={{ fontSize: '1.3rem', color: 'var(--gold)', opacity: 1, fontWeight: 500 }}>
                     {item.time}
                   </p>
-                  <p style={{ color: 'rgba(255,255,255,0.95)', fontSize: '0.95rem', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
+                  <span aria-hidden="true" style={{ position: 'relative', justifySelf: 'center', width: '13px', height: '13px', borderRadius: '50%', background: 'var(--gold)', boxShadow: '0 0 0 5px var(--gold-border)', transform: visible ? 'scale(1)' : 'scale(0)', transition: `transform 0.6s cubic-bezier(0.34,1.56,0.64,1) ${0.5 + idx * 0.35}s` }} />
+                  <p style={{ paddingLeft: '18px', color: 'rgba(255,255,255,0.95)', fontSize: '1rem', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
                     {item.description}
                   </p>
                 </div>
