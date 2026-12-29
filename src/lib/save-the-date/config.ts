@@ -6,6 +6,7 @@ export interface SaveTheDateConfig {
   events: [{ date: string; title: string }, { date: string; title: string }]
   photos: { frame: Photo; print1: Photo; print2: Photo }
   music: { url: string; start: number; volume: number }
+  theme: { title: string; colors: string }
   askDays: boolean
 }
 
@@ -34,6 +35,7 @@ export function readConfig(raw: unknown, base: Defaults): SaveTheDateConfig {
   const events = Array.isArray(c.events) ? c.events.map(obj) : []
   const photos = obj(c.photos)
   const music  = obj(c.music)
+  const theme  = obj(c.theme)
   return {
     name1: text(c.name1, 24, base.groom),
     name2: text(c.name2, 24, base.bride),
@@ -44,6 +46,7 @@ export function readConfig(raw: unknown, base: Defaults): SaveTheDateConfig {
     ],
     photos: { frame: photo(photos.frame), print1: photo(photos.print1), print2: photo(photos.print2) },
     music: { url: link(music.url), start: num(music.start, 0, 900, 0), volume: num(music.volume, 0, 100, 80) },
+    theme: { title: text(theme.title, 40), colors: text(theme.colors, 40) },
     askDays: c.askDays === true,
   }
 }

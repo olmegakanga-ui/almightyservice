@@ -1,7 +1,7 @@
 import { FRAGMENT, VERTEX } from './shader'
 import { bothDates, drawCrop, formatDay, loadImage, RATIOS, type SaveTheDateConfig } from './config'
 
-export const FILM = '/films/satin-bordeaux-v1'
+export const FILM = '/films/satin-bordeaux-v2'
 
 type Quad = number[]
 interface Track {
@@ -13,8 +13,12 @@ type Line = [text: string, font: string, size: number, y: number, color?: string
 const FPS = 24, SHOT = 85
 const SCRIPT = '400 $px "Pinyon Script",cursive', SERIF = '600 $px "Bodoni Moda",serif', SANS = '500 $px "DM Sans Variable",sans-serif'
 
-// Unités de texture. PHOTO sert au cadre, ou au second tirage pendant le plan des photos.
-const VIDEO = 0, PHOTO = 1, CARD = 2, SUPPORT = 3, PRINT1 = 7
+// Unités de texture. Toutes les images sont envoyées à la carte graphique avant la
+// lecture : pendant le film, on ne fait que choisir laquelle est affichée.
+const VIDEO = 0, PHOTO = 1, CARD = 2, SUPPORT = 3, SUPPORT_2 = 4
+
+// Ordre des plans : titre, première date, deuxième date, thème, prénoms, tirages, cadre
+const THEME = 3, PRINTS = 5
 
 /** Homographie de l'image vers le carré unité, à partir des quatre coins du support. */
 function toUnit([x0, y0, x1, y1, x2, y2, x3, y3]: Quad) {
@@ -77,7 +81,15 @@ function sheets(config: SaveTheDateConfig, track: Track) {
     ])
   })
 
-  const names = sheet(...size(3), 1024, 1024, [
+  const style = config.theme.title.replace(/\s+(?:et|&)\s+/, '|& ').split('|')
+  const theme = sheet(...size(THEME), 1024, 1024, [
+    ['Thème de la soirée', SANS, 58, 200],
+    ...style.map((row, m): Line => [row, SCRIPT, style.length > 1 ? 185 : 210, (style.length > 1 ? 405 : 500) + m * 190, '#000', 820]),
+    ['-', '', 130, 700],
+    [config.theme.colors ? 'Couleurs' : '', SANS, 58, 800], [config.theme.colors, SERIF, 82, 1320, '#000', 820],
+  ])
+
+  const names = sheet(...size(4), 1024, 1024, [
     [name1, SCRIPT, 300, 440], ['&', SCRIPT, 190, 660], [name2, SCRIPT, 300, 900, '#000', 930], ['-', '', 150, 1010],
   ])
 
@@ -91,7 +103,7 @@ function sheets(config: SaveTheDateConfig, track: Track) {
   }
   lines.push([place, SERIF, 54, Math.min(500, y + 4), '#7a0f34'])
 
-  return { shots: [title, ...days, names], card: sheet(1.9, 1.02, 2048, 1024, lines) }
+  return { shots: [title, ...days, theme, names], card: sheet(1.9, 1.02, 2048, 1024, lines) }
 }
 
 export interface Film {
@@ -158,32 +170,34 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
   const at = (name: string) => gl.getUniformLocation(program, name)
   const u = { hp: at('hp'), hc: at('hc'), b: at('b'), hs: at('hs'), ht: at('ht'), sp: at('sp'), b2: at('b2'), pl: at('pl'), pm: at('pm') }
   gl.uniform1i(at('v'), VIDEO); gl.uniform1i(at('ph'), PHOTO); gl.uniform1i(at('ca'), CARD)
-  for (let unit = 0; unit < 8; unit++) {
-    gl.activeTexture(gl.TEXTURE0 + unit)
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  const fill = (source: HTMLCanvasElement | HTMLVideoElement) => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source)
+  const texture = (source?: HTMLCanvasElement) => {
+    const result = gl.createTexture()
+    gl.activeTexture(gl.TEXTURE0 + VIDEO)
+    gl.bindTexture(gl.TEXTURE_2D, result)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit === VIDEO ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, source ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+    if (source) { fill(source); gl.generateMipmap(gl.TEXTURE_2D) }
+    return result
   }
-  const put = (unit: number, source: HTMLCanvasElement | HTMLVideoElement) => {
+  const show = (unit: number, image: WebGLTexture | null) => {
     gl.activeTexture(gl.TEXTURE0 + unit)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source)
-    if (unit !== VIDEO) gl.generateMipmap(gl.TEXTURE_2D)
+    gl.bindTexture(gl.TEXTURE_2D, image)
   }
   const { shots, card } = sheets(config, track)
-  shots.forEach((shot, i) => put(SUPPORT + i, shot))
-  put(CARD, card)
-  put(PRINT1, print1)
-  let shown: HTMLCanvasElement | null = null
-  const show = (photo: HTMLCanvasElement) => { if (shown !== photo) { put(PHOTO, photo); shown = photo } }
-  show(print2)
+  const supports = shots.map(texture), framed = texture(frame), first = texture(print1), second = texture(print2)
+  const picture = texture()
+  gl.uniform1i(u.pl, SUPPORT); gl.uniform1i(u.pm, SUPPORT_2)
+  show(PHOTO, framed); show(CARD, texture(card)); show(SUPPORT, supports[0]); show(SUPPORT_2, second)
 
   const finalStart = track.plans.length * SHOT
   let current = main
 
   const draw = (time: number) => {
     if (current.readyState < 2) return
-    put(VIDEO, current)
+    show(VIDEO, picture)
+    fill(current)
     const f = Math.max(0, time * FPS), index = Math.floor((f + 0.02) / SHOT), plan = track.plans[index]
     if (plan) {
       const n = Math.min(SHOT - 1, Math.max(0, f - index * SHOT)), i = Math.floor(n), t = n - i
@@ -191,18 +205,15 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
       gl.uniformMatrix3fv(u.hs, false, toUnit(mixAll(a[0], b[0], t)))
       const pair = a[2] && b[2]
       gl.uniform4f(u.sp, plan.w, plan.h, mix(a[1], b[1], t), pair ? 2 : plan.gold ? 1 : 0)
+      show(SUPPORT, index === PRINTS ? first : supports[index])
       if (a[2] && b[2]) {
-        show(print2)
-        gl.uniform1i(u.pl, PRINT1); gl.uniform1i(u.pm, PHOTO)
         gl.uniformMatrix3fv(u.ht, false, toUnit(mixAll(a[2], b[2], t)))
         gl.uniform1f(u.b2, mix(a[3] ?? 0, b[3] ?? 0, t))
-      } else { gl.uniform1i(u.pl, SUPPORT + index); gl.uniform1i(u.pm, SUPPORT + index) }
+      }
     } else {
-      show(frame)
       const last = track.final.length - 1, n = Math.min(last, f - finalStart), i = Math.floor(n), t = n - i
       const a = track.final[i], b = track.final[Math.min(last, i + 1)]
       gl.uniform4f(u.sp, 0, 0, 0, 0)
-      gl.uniform1i(u.pl, SUPPORT); gl.uniform1i(u.pm, SUPPORT)
       gl.uniformMatrix3fv(u.hp, false, toUnit(mixAll(a[0], b[0], t)))
       gl.uniformMatrix3fv(u.hc, false, toUnit(mixAll(a[1], b[1], t)))
       gl.uniform2fv(u.b, mixAll(a[2], b[2], t).map(v => Math.max(0, v - 0.006) * 0.8))
@@ -212,22 +223,24 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
 
   // Lecture : chaque image dessinée correspond à l'image vidéo réellement affichée
   let run = 0
-  const follow = (video: HTMLVideoElement, id: number) => {
-    const time = (media: number) => (video === loop ? 999 : media)
-    if ('requestVideoFrameCallback' in video) {
-      video.requestVideoFrameCallback((_, meta) => {
-        if (id !== run || video !== current) return
-        draw(time(meta.mediaTime))
-        follow(video, id)
-      })
-    } else {
-      requestAnimationFrame(() => {
-        if (id !== run || video !== current) return
-        draw(time((video as HTMLVideoElement).currentTime))
-        follow(video, id)
-      })
-    }
+  const next = (video: HTMLVideoElement, then: (time: number) => void) => {
+    if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback((_, meta) => then(meta.mediaTime))
+    else requestAnimationFrame(() => then((video as HTMLVideoElement).currentTime))
   }
+  const follow = (video: HTMLVideoElement, id: number) => next(video, time => {
+    if (id !== run || video !== current) return
+    // Sans thème, le film passe directement au plan suivant.
+    if (video === main && !config.theme.title && Math.floor((time * FPS + 0.02) / SHOT) === THEME) {
+      main.currentTime = ((THEME + 1) * SHOT + 0.5) / FPS
+    } else draw(video === loop ? 999 : time)
+    follow(video, id)
+  })
+  // La boucle ne remplace la dernière image du film qu'une fois réellement visible :
+  // une vidéo pas encore lue s'afficherait en noir.
+  const handOver = (id: number, tries = 0) => next(loop, time => {
+    if (id !== run) return
+    if (time > 0 || tries > 30) { current = loop; draw(999); follow(loop, id) } else handOver(id, tries + 1)
+  })
 
   const onReady = (video: HTMLVideoElement, then: () => void) => {
     if (video.readyState > 1) then()
@@ -240,21 +253,23 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
       const id = ++run
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches
       const finish = () => {
-        if (id !== run || current === loop) return
-        onReady(loop, () => {
-          if (id !== run) return
-          current = loop
-          draw(999)
-          ended()
-          if (!still) loop.play().then(() => follow(loop, id)).catch(() => {})
-        })
+        if (id !== run) return
+        ended()
+        loop.currentTime = 0
+        loop.play().then(() => handOver(id)).catch(() => {})
+      }
+      // Sans animation : directement la dernière image du film
+      const last = () => {
+        main.onseeked = () => { main.onseeked = null; if (id === run) { draw(999); ended() } }
+        main.currentTime = Math.max(0, main.duration - 0.05)
       }
       loop.pause()
       current = main
+      main.onseeked = null
       main.onended = finish
+      if (still) { onReady(main, last); return }
       main.currentTime = 0
-      if (still) finish()
-      else main.play().then(() => follow(main, id)).catch(finish)
+      main.play().then(() => follow(main, id)).catch(() => { if (id === run) onReady(main, last) })
     },
     destroy() {
       run++

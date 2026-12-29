@@ -42,6 +42,7 @@
 .choice button { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.75); font: 500 15px var(--font-body); cursor: pointer }
 .choice button[aria-pressed='true'] { background: #c9a96e; color: #1b1409 }
 .done { font-size: 14px; color: #9fd8b3 }
+.absent { font-size: 14px; color: #f3a9b4 }
 .trash { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: rgba(255, 255, 255, 0.55); cursor: pointer }
 .field { display: block; font-size: 14px; color: rgba(255, 255, 255, 0.7) }
 .field input { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: #fff; font: 16px var(--font-body); color-scheme: dark }
