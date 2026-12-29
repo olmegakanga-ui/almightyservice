@@ -29,6 +29,7 @@ export default async function SaveTheDateAdminPage({ params }: { params: Promise
       names={`${config.name1} & ${config.name2}`}
       dates={config.events.map(item => item.date)}
       askDays={config.askDays}
+      askReply={config.askReply}
       link={page ? { token: page.token, enabled: page.enabled } : null}
       initialAnswers={(answers ?? []) as Answer[]}
       loadError={Boolean(error)}
