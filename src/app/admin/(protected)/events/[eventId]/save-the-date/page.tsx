@@ -16,7 +16,7 @@ export default async function SaveTheDateAdminPage({ params }: { params: Promise
     admin.from('events').select('id, groom_name, bride_name, event_date').eq('id', eventId).maybeSingle(),
     db.from('save_the_dates').select('token, enabled, config').eq('event_id', eventId).maybeSingle(),
     db.from('save_the_date_responses')
-      .select('id, full_name, phone, side, days, party, attending, guest_id, created_at')
+      .select('id, full_name, phone, side, days, party, wish, attending, guest_id, created_at')
       .eq('event_id', eventId).order('created_at', { ascending: false }).limit(3000),
   ])
   if (!event) notFound()

@@ -31,12 +31,14 @@ export async function POST(request: NextRequest) {
   const name = typeof body.name === 'string'
     ? body.name.normalize('NFC').replace(/[\p{C}<>]/gu, ' ').replace(/\s+/g, ' ').trim() : ''
   if (name.length < 3 || name.length > 80 || !/\p{L}/u.test(name)) return fail('Écrivez votre nom complet.', 400)
-  // « Je ne pourrai pas venir » : le nom suffit, le téléphone est facultatif.
+  // « Je ne pourrai pas venir » : le nom et le côté suffisent, pas de téléphone.
   const attending = body.attending !== false
-  const noPhone = !attending && (typeof body.phone !== 'string' || !body.phone.trim())
-  const phone = noPhone ? '' : normalizePhone(body.phone)
+  const phone = attending ? normalizePhone(body.phone) : ''
   if (phone === null) return fail('Vérifiez votre numéro de téléphone.', 400)
   if (!['HOMME', 'FEMME'].includes(body.side)) return fail('Choisissez le côté du marié ou de la mariée.', 400)
+  // Souhait de l'invité ; la décision (party) reste aux mariés.
+  const wish = attending ? body.wish : null
+  if (attending && !['solo', 'couple'].includes(wish)) return fail('Dites-nous si vous venez seul(e) ou en couple.', 400)
 
   const days: number[] = attending && page.config.askDays && Array.isArray(body.days)
     ? [1, 2].filter(day => body.days.includes(day)) : []
@@ -62,7 +64,7 @@ export async function POST(request: NextRequest) {
 
   // Même nom et même numéro : la réponse est mise à jour, pas doublée.
   const { error } = await db.from('save_the_date_responses').upsert({
-    event_id: page.eventId, full_name: name, name_key: name.toLocaleLowerCase('fr'), phone, side: body.side, days, ip_hash, attending,
+    event_id: page.eventId, full_name: name, name_key: name.toLocaleLowerCase('fr'), phone, side: body.side, days, ip_hash, attending, wish,
     // Une absence efface le choix solo ou couple ; un « oui » n'y touche pas.
     ...(attending ? {} : { party: null }),
   }, { onConflict: 'event_id,phone,name_key' })

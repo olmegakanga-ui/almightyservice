@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Download, Loader, RefreshCw, Trash2, UserPlus } from 'lucide-react'
+import { CheckCheck, Download, Loader, RefreshCw, Trash2, UserPlus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatDay } from '@/lib/save-the-date/config'
 import SaveTheDateHeader from './SaveTheDateHeader'
@@ -18,6 +18,7 @@ export interface Answer {
   side: 'HOMME' | 'FEMME'
   days: number[]
   party: 'solo' | 'couple' | null
+  wish: 'solo' | 'couple' | null
   attending: boolean
   guest_id: string | null
   created_at: string
@@ -70,6 +71,7 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
   const total = (test: (a: Answer) => boolean) => answers.filter(test).length
   const solo = total(a => a.party === 'solo'), couple = total(a => a.party === 'couple'), yes = total(a => a.attending), todo = yes - solo - couple
   const ready = total(a => a.party !== null && !a.guest_id)
+  const open = answers.filter(a => a.attending && !a.guest_id && a.party === null && a.wish)
   const seatsOn = (day: number) => answers.reduce((sum, a) => sum + (a.days.includes(day) ? (a.party === 'couple' ? 2 : a.party === 'solo' ? 1 : 0) : 0), 0)
 
   const query = plain(search.trim())
@@ -87,6 +89,20 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
       setAnswers(list => list.map(a => (a.id === answer.id ? { ...a, party: answer.party } : a)))
       setError(`Le choix pour ${answer.full_name} n’a pas été enregistré. Réessayez.`)
     }
+  }
+
+  // Reprend le choix des invités pour toutes les réponses pas encore décidées.
+  const acceptWishes = async () => {
+    const pairs = open.filter(a => a.wish === 'couple').length
+    if (!window.confirm(`Accepter le choix de ${open.length} invité${open.length > 1 ? 's' : ''} (${open.length - pairs} solo, ${pairs} couple${pairs > 1 ? 's' : ''}) ? Vous pourrez encore modifier chaque réponse.`)) return
+    setBusy(true); setError(''); setNotice('')
+    const db = createClient() as any
+    const results = await Promise.all((['solo', 'couple'] as const).map(party => db.from('save_the_date_responses')
+      .update({ party }).eq('event_id', eventId).eq('attending', true).eq('wish', party).is('party', null).is('guest_id', null).select('id')))
+    setBusy(false)
+    if (results.some(r => r.error)) setError('Certains choix n’ont pas été enregistrés. Réessayez.')
+    const saved = new Set(results.flatMap(r => (r.data ?? []).map((row: { id: string }) => row.id)))
+    setAnswers(list => list.map(a => (saved.has(a.id) ? { ...a, party: a.wish } : a)))
   }
 
   const remove = async (answer: Answer) => {
@@ -110,8 +126,8 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
 
   const exportCsv = () => {
     const cell = (value: string) => `"${(/^[=+\-@\t]/.test(value) && !/^\+\d+$/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`
-    const rows = [['Nom', 'Réponse', 'Téléphone', 'Côté', 'Solo ou couple', ...(askDays ? ['Jours'] : []), 'Répondu le', 'Dans la liste des invités']]
-    answers.forEach(a => rows.push([a.full_name, a.attending ? 'Oui' : 'Non', a.phone, a.side === 'HOMME' ? 'Marié' : 'Mariée', a.party === 'solo' ? 'Solo' : a.party === 'couple' ? 'Couple' : a.attending ? 'À décider' : '',
+    const rows = [['Nom', 'Réponse', 'Téléphone', 'Côté', 'Choix de l’invité', 'Décision des mariés', ...(askDays ? ['Jours'] : []), 'Répondu le', 'Dans la liste des invités']]
+    answers.forEach(a => rows.push([a.full_name, a.attending ? 'Oui' : 'Non', a.phone, a.side === 'HOMME' ? 'Marié' : 'Mariée', a.wish === 'solo' ? 'Solo' : a.wish === 'couple' ? 'Couple' : '', a.party === 'solo' ? 'Solo' : a.party === 'couple' ? 'Couple' : a.attending ? 'À décider' : '',
       ...(askDays ? [a.days.map(d => shortDay(dates[d - 1])).join(' + ')] : []), new Date(a.created_at).toLocaleDateString('fr-FR'), a.guest_id ? 'Oui' : 'Non']))
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(row => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
     const anchor = document.createElement('a')
@@ -144,10 +160,13 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
             Ajouter aux invités ({ready})
           </button>
         )}
+        {open.length > 0 && (
+          <button type="button" className={styles.button} onClick={acceptWishes} disabled={busy}><CheckCheck size={15} /> Accepter les choix des invités ({open.length})</button>
+        )}
         <button type="button" className={styles.button} onClick={() => router.refresh()}><RefreshCw size={15} /> Actualiser</button>
         <button type="button" className={styles.button} onClick={exportCsv} disabled={!answers.length}><Download size={15} /> Exporter</button>
       </div>
-      <p className={styles.help}>Choisissez Solo ou Couple pour chaque personne{admin && ', puis ajoutez-les aux invités du mariage'}. Les invités ne voient pas ce choix.</p>
+      <p className={styles.help}>Chaque invité indique s’il vient solo ou en couple, et vous décidez{admin && ', puis vous ajoutez les personnes aux invités du mariage'}. Les invités ne voient pas votre décision.</p>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
@@ -169,6 +188,7 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
                 {answer.phone && <><a href={`https://wa.me/${answer.phone.slice(1)}`} target="_blank" rel="noreferrer">{answer.phone}</a>{' · '}</>}
                 {answer.side === 'HOMME' ? 'côté marié' : 'côté mariée'}
                 {askDays && answer.days.length > 0 && ` · ${answer.days.map(d => shortDay(dates[d - 1])).join(' et ')}`}
+                {answer.wish && ` · souhaite venir ${answer.wish === 'couple' ? 'en couple' : 'solo'}`}
               </span>
               {(samePhone.get(answer.phone) ?? 0) > 1 && <em>Même numéro qu’une autre réponse</em>}
               {(sameName.get(plain(answer.full_name)) ?? 0) > 1 && <em>Même nom qu’une autre réponse</em>}
