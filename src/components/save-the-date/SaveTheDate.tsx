@@ -90,8 +90,9 @@ export default function SaveTheDate({ token, config, preview }: Props) {
     const phone = String(data.get('phone') ?? '')
     const days = data.getAll('days').map(Number)
     const problem = name.length < 3 ? ['name', 'Écrivez votre nom complet.']
-      : (coming || phone.trim()) && !normalizePhone(phone) ? ['phone', 'Vérifiez votre numéro de téléphone.']
+      : coming && !normalizePhone(phone) ? ['phone', 'Vérifiez votre numéro de téléphone.']
       : !data.get('side') ? ['side', 'Dites-nous qui vous invite.']
+      : coming && !data.get('wish') ? ['wish', 'Dites-nous si vous venez seul(e) ou en couple.']
       : coming && config.askDays && !days.length ? ['days', 'Choisissez au moins un jour.'] : null
     if (problem) {
       setError(problem[1])
@@ -104,7 +105,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
       const response = await fetch('/api/save-the-date', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, attending: coming, name, phone, side: data.get('side'), days, website: data.get('website') }),
+        body: JSON.stringify({ token, attending: coming, name, phone, side: data.get('side'), wish: data.get('wish'), days, website: data.get('website') }),
       })
       const result = await response.json().catch(() => null)
       if (!response.ok) { setError(result?.error ?? 'Votre réponse n’a pas pu être enregistrée. Réessayez.'); return }
@@ -187,8 +188,12 @@ export default function SaveTheDate({ token, config, preview }: Props) {
             {!coming && <p>Laissez votre nom pour prévenir les mariés.</p>}
             <label htmlFor="std-name">Nom complet</label>
             <input id="std-name" name="name" type="text" autoComplete="name" maxLength={80} />
-            <label htmlFor="std-phone">Téléphone (WhatsApp){!coming && ', facultatif'}</label>
-            <input id="std-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="08… ou +33…" />
+            {coming && (
+              <>
+                <label htmlFor="std-phone">Téléphone (WhatsApp)</label>
+                <input id="std-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="08… ou +33…" />
+              </>
+            )}
             <fieldset>
               <legend>Vous êtes {coming ? 'invité(e) ' : ''}du côté</legend>
               <div className={styles.pair}>
@@ -196,6 +201,15 @@ export default function SaveTheDate({ token, config, preview }: Props) {
                 <label><input type="radio" name="side" value="FEMME" /><span>De la mariée</span></label>
               </div>
             </fieldset>
+            {coming && (
+              <fieldset>
+                <legend>Vous venez</legend>
+                <div className={styles.pair}>
+                  <label><input type="radio" name="wish" value="solo" /><span>Solo</span></label>
+                  <label><input type="radio" name="wish" value="couple" /><span>En couple</span></label>
+                </div>
+              </fieldset>
+            )}
             {coming && config.askDays && (
               <fieldset>
                 <legend>Vous serez là le</legend>
@@ -212,7 +226,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={styles.send} disabled={sending}>{sending ? 'Envoi…' : 'Envoyer ma réponse'}</button>
             <button type="button" className={styles.back} onClick={() => setStage('choice')}>Retour</button>
-            <p className={styles.note}>Vos coordonnées servent uniquement à préparer votre invitation. <a href="/privacy">Confidentialité</a></p>
+            <p className={styles.note}>{coming ? 'Les mariés confirmeront le nombre de places. Vos coordonnées servent uniquement à préparer votre invitation.' : 'Votre réponse est transmise uniquement aux mariés.'} <a href="/privacy">Confidentialité</a></p>
           </form>
         )}
 
