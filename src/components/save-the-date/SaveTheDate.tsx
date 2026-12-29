@@ -14,6 +14,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
   const [stage, setStage] = useState<Stage>('closed')
   const [slow, setSlow]   = useState(false)
   const [plain, setPlain] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [muted, setMuted] = useState(false)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -27,6 +28,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
   const film   = useRef<Promise<Film | null>>(null)
   const opening = useRef(0)
   const quiet  = useRef(false)
+  const held   = useRef(false)
   const { music } = config
   const opened = stage !== 'closed'
 
@@ -41,7 +43,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
 
   const startMusic = useCallback((rewind: boolean) => {
     const player = audio.current
-    if (!player || quiet.current) return
+    if (!player || quiet.current || held.current) return
     if (rewind) { try { player.currentTime = music.start } catch { /* pas encore chargé */ } }
     player.play().catch(() => {})
   }, [music.start])
@@ -51,14 +53,20 @@ export default function SaveTheDate({ token, config, preview }: Props) {
     if (player) player.volume = music.volume / 100
     const visibility = () => {
       if (document.hidden) player?.pause()
-      else if (opened) startMusic(false)
+      else if (opened) {
+        startMusic(false)
+        // Certains téléphones arrêtent le film quand on quitte la page.
+        if (stage === 'playing' && !held.current) film.current?.then(ready => ready?.resume())
+      }
     }
     document.addEventListener('visibilitychange', visibility)
     return () => document.removeEventListener('visibilitychange', visibility)
-  }, [opened, startMusic, music.volume])
+  }, [opened, stage, startMusic, music.volume])
 
   const open = async () => {
     const id = ++opening.current
+    held.current = false
+    setPaused(false)
     setSlow(false)
     setStage('waiting')
     startMusic(true)
@@ -73,6 +81,18 @@ export default function SaveTheDate({ token, config, preview }: Props) {
 
   // Connexion lente : l'invité répond sans attendre le film.
   const skip = () => { opening.current++; setPlain(true); setStage('choice') }
+
+  // Pause : le film et la musique s'arrêtent, puis reprennent au même endroit.
+  const togglePause = async () => {
+    const stop = !held.current
+    held.current = stop
+    setPaused(stop)
+    if (stop) audio.current?.pause()
+    else startMusic(false)
+    const ready = await film.current
+    if (held.current) ready?.pause()
+    else ready?.resume()
+  }
 
   const toggleSound = () => {
     quiet.current = !muted
@@ -133,6 +153,12 @@ export default function SaveTheDate({ token, config, preview }: Props) {
         )}
         <canvas ref={canvas} className={styles.canvas} width={1080} height={1920} hidden={plain && opened} aria-hidden="true" />
 
+        {stage === 'playing' && (
+          <button type="button" className={styles.touch} onClick={togglePause} aria-label={paused ? 'Reprendre le film' : 'Mettre le film en pause'}>
+            {paused && <span className={styles.resume}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>Reprendre</span>}
+          </button>
+        )}
+
         {plain && opened && (
           <div className={styles.plain}>
             {config.photos.frame.url && (
@@ -161,6 +187,11 @@ export default function SaveTheDate({ token, config, preview }: Props) {
         )}
 
         <div className={styles.tools}>
+          {stage === 'playing' && (
+            <button type="button" onClick={togglePause} aria-label={paused ? 'Reprendre' : 'Pause'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paused ? 'M8 5l11 7-11 7z' : 'M9 5v14M15 5v14'} /></svg>
+            </button>
+          )}
           {music.url && (
             <button type="button" onClick={toggleSound} aria-pressed={muted} aria-label="Couper la musique">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" /><path d={muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 9q3 3 0 6'} /></svg>

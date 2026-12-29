@@ -1,7 +1,7 @@
 import { FRAGMENT, VERTEX } from './shader'
 import { bothDates, drawCrop, formatDay, loadImage, RATIOS, type SaveTheDateConfig } from './config'
 
-export const FILM = '/films/satin-bordeaux-v2'
+export const FILM = '/films/satin-bordeaux-v3'
 
 type Quad = number[]
 interface Track {
@@ -10,7 +10,8 @@ interface Track {
 }
 type Line = [text: string, font: string, size: number, y: number, color?: string, max?: number]
 
-const FPS = 24, SHOT = 85
+// Le film est ralenti : 15 images de suivi par seconde, soit 5,7 s par plan.
+const FPS = 15, SHOT = 85
 const SCRIPT = '400 $px "Pinyon Script",cursive', SERIF = '600 $px "Bodoni Moda",serif', SANS = '500 $px "DM Sans Variable",sans-serif'
 
 // Unités de texture. Toutes les images sont envoyées à la carte graphique avant la
@@ -109,6 +110,9 @@ function sheets(config: SaveTheDateConfig, track: Track) {
 export interface Film {
   /** Joue le film puis la boucle finale ; `ended` est appelé quand la caméra s'arrête. */
   play: (ended: () => void) => void
+  pause: () => void
+  /** Reprend le film là où il s'est arrêté (sans effet s'il est terminé). */
+  resume: () => void
   destroy: () => void
 }
 
@@ -271,6 +275,8 @@ export async function createFilm(canvas: HTMLCanvasElement, main: HTMLVideoEleme
       main.currentTime = 0
       main.play().then(() => follow(main, id)).catch(() => { if (id === run) onReady(main, last) })
     },
+    pause() { main.pause() },
+    resume() { if (run && current === main && !main.ended) main.play().catch(() => {}) },
     destroy() {
       run++
       main.pause(); loop.pause()
