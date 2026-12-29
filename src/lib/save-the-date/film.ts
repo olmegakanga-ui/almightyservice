@@ -1,7 +1,7 @@
 import { FRAGMENT, VERTEX } from './shader'
 import { bothDates, drawCrop, formatDay, loadImage, RATIOS, type SaveTheDateConfig } from './config'
 
-export const FILM = '/films/satin-bordeaux-v3'
+export const FILM = '/films/satin-bordeaux-v4'
 
 type Quad = number[]
 interface Track {
