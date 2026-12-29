@@ -1,74 +1,70 @@
-.scene { position: fixed; z-index: 9999; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse 85% 65% at 50% 48%, var(--scene), var(--edge)) }
-.brand { position: absolute; top: 7%; left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-script); font-size: 26px; color: #efe3ce; opacity: 0.75 }
-.envelope { position: relative; z-index: 1; width: 86vw; max-width: 390px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: arrive 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.45)) }
-.envelope::before { content: ''; display: block; padding-top: 110% }
-.envelope:focus-visible { outline: 3px solid #efe3ce; outline-offset: 10px; border-radius: 8px }
-@media (max-height: 620px) { .envelope { max-width: 290px } }
-@keyframes arrive { from { opacity: 0; transform: translateY(46px) scale(0.94) } to { opacity: 1; transform: none } }
+.scene { position: fixed; z-index: 9999; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: linear-gradient(150deg, var(--paper), var(--paper-low)); transition: background 0.6s }
+.source { position: absolute; width: 2px; height: 2px; opacity: 0.01; pointer-events: none }
+.canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease }
+@media (min-aspect-ratio: 3/4) { .canvas { object-fit: contain; background: var(--paper-low) } }
+/* La lumière entre : le papier s'éclaircit avant l'arrivée du texte. */
+.open::before, .leaving::before { content: ''; position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(160deg, #fffaf1, #efe6d9 60%, #e6dccd); opacity: 0; animation: light 2.6s ease 3.1s both }
+@keyframes light { to { opacity: 0.8 } }
+.leaving { opacity: 0; transition: opacity 0.8s ease }
 
-.part { position: absolute; top: 0; right: 0; bottom: 0; left: 0 }
-.back { z-index: 1 }
-.back i { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 5px; background: linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 55%), var(--lining) }
-.front { z-index: 3 }
-.front svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 5px; overflow: hidden }
-.side { fill: var(--fold) }
-.bottom { fill: var(--paper); stroke: var(--deep); stroke-width: 0.5 }
+.seal { position: absolute; z-index: 5; top: 53%; left: 50%; width: 32vw; height: 32vw; max-width: 140px; max-height: 140px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent }
+.seal:focus-visible { outline: 3px solid #fff4e2; outline-offset: 6px }
+.seal::after { content: ''; position: absolute; top: 5%; right: 5%; bottom: 5%; left: 5%; border-radius: 50%; border: 2px solid #f0d3a0; animation: call 2.4s ease-out 1s infinite both }
+.seal img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(3px 9px 8px rgba(0, 0, 0, 0.45)) }
+.seal img:first-of-type { clip-path: polygon(-20% -20%, 56% -20%, 46% 32%, 57% 55%, 45% 78%, 52% 130%, -20% 130%) }
+.seal img:last-of-type { clip-path: polygon(56% -20%, 130% -20%, 130% 130%, 52% 130%, 45% 78%, 57% 55%, 46% 32%) }
+@keyframes call { 0% { opacity: 0 } 15% { opacity: 0.85; transform: scale(0.95) } 75%, 100% { opacity: 0; transform: scale(1.6) } }
+.hint { position: absolute; z-index: 4; left: 20px; right: 20px; bottom: 9%; margin: 0; text-align: center; font-family: var(--font-body); font-size: 15px; letter-spacing: 0.04em; color: #fff8ee; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.6) }
 
-.flap { z-index: 4; bottom: auto; height: 60%; perspective: 1300px; -webkit-perspective: 1300px }
-.hinge { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform-origin: top center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d }
-.hinge svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: visible }
-.outside path { fill: var(--paper); stroke: var(--deep); stroke-width: 0.6 }
-.inside { transform: rotateX(180deg) }
-.inside path { fill: var(--lining); stroke: var(--line); stroke-width: 0.6 }
+.open .seal, .leaving .seal { pointer-events: none; animation: gone 0.01s 1.2s both }
+.open .seal::after, .leaving .seal::after, .waiting .seal::after { display: none }
+.open .seal img:first-of-type { animation: fall-left 1.1s cubic-bezier(0.35, 0, 0.8, 0.9) both }
+.open .seal img:last-of-type { animation: fall-right 1.1s cubic-bezier(0.35, 0, 0.8, 0.9) both }
+.waiting .seal { transform: translate(-50%, -50%) scale(0.95) }
+@keyframes gone { to { visibility: hidden } }
+@keyframes fall-left { 18% { transform: rotate(-3deg) translateX(-4%) } 70% { opacity: 1 } to { opacity: 0; transform: translate(-70%, 260%) rotate(-95deg) } }
+@keyframes fall-right { 18% { transform: rotate(3deg) translateX(4%) } 70% { opacity: 1 } to { opacity: 0; transform: translate(70%, 270%) rotate(80deg) } }
 
-.seal { position: absolute; z-index: 5; top: 58%; left: 50%; width: 27%; margin-left: -13.5%; margin-top: -13.5% }
-.seal::before { content: ''; display: block; padding-top: 100% }
-.seal::after { content: ''; position: absolute; top: 4%; right: 4%; bottom: 4%; left: 4%; border-radius: 50%; border: 2px solid var(--line); animation: call 2.2s ease-out 1.2s infinite }
-.seal img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.35)) }
-.seal img:first-of-type { clip-path: polygon(0 0, 56% 0, 46% 32%, 57% 55%, 45% 78%, 52% 100%, 0 100%) }
-.seal img:last-of-type { clip-path: polygon(56% 0, 100% 0, 100% 100%, 52% 100%, 45% 78%, 57% 55%, 46% 32%) }
-@keyframes call { 0% { opacity: 0.8; transform: scale(0.95) } 70%, 100% { opacity: 0; transform: scale(1.55) } }
-
-.card { position: absolute; z-index: 2; top: 7%; right: 6%; bottom: 7%; left: 6%; padding: 9px; border-radius: 4px; background: linear-gradient(150deg, #fffdf8, #f6eee2); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22); color: var(--ink) }
-.frame { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 14px; border: 1px solid var(--line); text-align: center }
-.frame small { font-family: var(--font-body); font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0.32em }
-.frame b { margin: 16px 0 10px; font-family: var(--font-script); font-weight: 400; font-size: 34px; line-height: 1.15; overflow-wrap: anywhere }
-.frame em { font-family: var(--font-display); font-size: 17px; line-height: 1.45; white-space: pre-line }
-.frame i { width: 70px; height: 1px; margin: 18px 0; background: var(--line) }
-.frame strong { font-family: var(--font-script); font-weight: 400; font-size: 29px; line-height: 1.2; overflow-wrap: anywhere }
-
-.hint { position: relative; margin: 42px 0 0; font-family: var(--font-body); font-size: 14px; letter-spacing: 0.06em; color: #efe3ce; animation: glow 2.2s ease-in-out infinite }
-@keyframes glow { 50% { opacity: 0.5 } }
-
-/* Ouverture : le sceau casse, le rabat se lève, la carte sort puis s'avance. */
-.open { animation: leave 0.8s ease 5.4s both }
-.open .hint { animation: none; opacity: 0; transition: opacity 0.3s }
-.open .envelope { animation: none; cursor: default }
-.open .seal::after { display: none }
-.open .seal { animation: drop 0.01s 1s both }
-.open .seal img:first-of-type { animation: left 0.95s cubic-bezier(0.3, 0, 0.7, 1) 0.12s both }
-.open .seal img:last-of-type { animation: right 0.95s cubic-bezier(0.3, 0, 0.7, 1) 0.12s both }
-.open .hinge { animation: lift 1.15s cubic-bezier(0.45, 0, 0.25, 1) 0.6s both }
-.open .flap { animation: behind 0.01s linear 1.2s both, lower 2.9s ease 1.75s both }
-.open .back, .open .front { animation: lower 2.9s ease 1.75s both }
-.open .card { animation: rise 2.9s ease 1.75s both }
-@keyframes drop { to { visibility: hidden } }
-@keyframes left { 15% { transform: scale(0.95) } to { opacity: 0; transform: translate(-60%, 130%) rotate(-70deg) } }
-@keyframes right { 15% { transform: scale(0.95) } to { opacity: 0; transform: translate(60%, 140%) rotate(60deg) } }
-@keyframes lift { to { transform: rotateX(180deg) } }
-@keyframes behind { from { z-index: 4 } to { z-index: 1 } }
-@keyframes lower { 0% { transform: none; opacity: 1 } 55% { transform: translateY(66%); opacity: 1 } 80%, 100% { transform: translateY(118%); opacity: 0 } }
+/* Papillon : il sort du pli, monte en tournant légèrement, puis reste au-dessus du texte. */
+.flight { position: absolute; z-index: 3; top: 23%; left: 50%; width: 0; height: 0; pointer-events: none; animation: rise 2.9s cubic-bezier(0.35, 0.05, 0.3, 1) 1.75s both }
+.butterfly { position: absolute; top: -66px; left: -100px; width: 200px; height: 132px; perspective: 700px; -webkit-perspective: 700px; animation: hover 4.2s ease-in-out 4.6s infinite }
+.left, .right { position: absolute; top: 0; width: 100px; height: 120px; transform-style: preserve-3d; -webkit-transform-style: preserve-3d }
+.right { left: 100px }
+.left { left: 0; transform: scaleX(-1) }
+.left > span, .right > span { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 50%; animation: beat 0.46s ease-in-out infinite alternate }
+.butterfly svg { display: block; width: 100%; height: 100% }
+.butterfly .body { position: absolute; top: 0; left: 90px; width: 20px; height: 120px }
+.shade { opacity: 0.3; filter: brightness(0) blur(7px); -webkit-filter: brightness(0) blur(7px); margin: 38px 0 0 30px }
+@keyframes beat { from { transform: rotateY(-12deg) } to { transform: rotateY(-68deg) } }
 @keyframes rise {
-  0% { z-index: 2; transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1) }
-  54.9% { z-index: 2 }
-  55% { z-index: 6; transform: translateY(-36%); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1) }
-  100% { z-index: 6; transform: scale(1.07) }
+  0% { opacity: 0; transform: translate(0, 30vh) scale(0.08) rotate(-10deg) }
+  12% { opacity: 1 }
+  45% { transform: translate(-9vw, 16vh) scale(0.5) rotate(-22deg) }
+  75% { transform: translate(8vw, 3vh) scale(0.86) rotate(14deg) }
+  100% { opacity: 1; transform: translate(0, 0) scale(0.9) rotate(-7deg) }
 }
-@keyframes leave { to { opacity: 0 } }
+@keyframes hover { 0%, 100% { transform: none } 30% { transform: translate(7px, -9px) rotate(4deg) } 65% { transform: translate(-6px, 6px) rotate(-3deg) } }
 
+.letter { position: absolute; z-index: 2; top: 36%; right: 8%; bottom: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); overflow: hidden }
+.letter > * { opacity: 0; animation: ink 1.5s ease both }
+.letter small { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.34em; text-indent: 0.34em; text-transform: uppercase; animation-delay: 3.9s }
+.letter b { margin: 14px 0 12px; font-family: var(--font-script); font-weight: 400; font-size: 46px; font-size: clamp(38px, 12vw, 56px); line-height: 1.02; overflow-wrap: anywhere; animation-delay: 4.3s; animation-duration: 2s }
+.letter b i { font-size: 0.62em; font-style: normal }
+.letter em { max-width: 340px; font-family: var(--font-display); font-size: 19px; line-height: 1.45; white-space: pre-line; animation-delay: 5.1s }
+.rule { flex: none; width: 76px; height: 1px; margin: 20px 0 16px; background: var(--line); animation-delay: 5.5s !important }
+.letter strong { font-family: var(--font-script); font-weight: 400; font-size: 31px; line-height: 1.2; overflow-wrap: anywhere; animation-delay: 5.8s }
+.letter p { margin: auto 0 0; font-family: var(--font-script); font-size: 18px; animation-delay: 6.6s; animation-name: brand }
+@keyframes ink { from { opacity: 0; filter: blur(9px); -webkit-filter: blur(9px); transform: translateY(8px) } to { opacity: 1; filter: blur(0); -webkit-filter: blur(0); transform: none } }
+@keyframes brand { from { opacity: 0 } to { opacity: 0.6 } }
+
+/* Sans film ou sans animations : la carte apparaît en fondu sur un papier ivoire. */
+.open.plain, .leaving.plain { background: linear-gradient(165deg, #f6efe4, #e2d8ca) }
+.plain .canvas { opacity: 0 }
+.plain .flight { animation-duration: 0.6s; animation-delay: 0.6s }
+.plain .letter > * { animation-delay: 0.7s !important; animation-duration: 0.9s }
 @media (prefers-reduced-motion: reduce) {
-  .envelope, .hint, .seal::after { animation: none }
-  .open, .open .envelope *, .open .envelope { animation: none !important }
-  .open .card { z-index: 6 }
-  .open .seal { display: none }
+  .seal::after, .butterfly, .left > span, .right > span { animation: none }
+  .flight { animation-name: brand-in; animation-duration: 0.5s }
+  @keyframes brand-in { from { opacity: 0 } to { opacity: 1 } }
 }
+@media (max-height: 600px) { .flight { top: 17% } .letter { top: 29% } .letter b { font-size: 34px; margin: 8px 0 } .rule { margin: 12px 0 10px } }

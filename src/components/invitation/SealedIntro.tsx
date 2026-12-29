@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { mixColor } from '@/lib/color'
-import Petals from './Petals'
+import { createEnvelope, type EnvelopeFilm } from '@/lib/envelope-film'
+import Butterfly from './Butterfly'
 import styles from './SealedIntro.module.css'
 
 interface Props {
@@ -15,64 +16,84 @@ interface Props {
   showBranding:    boolean
   onComplete:      () => void
 }
+type Stage = 'closed' | 'waiting' | 'open' | 'leaving'
 
-/** Durée totale, de la rupture du sceau à la disparition de la scène. */
-const DURATION = 6200
+/** Temps de lecture de la carte avant de passer à l'invitation, ouverture comprise. */
+const DURATION = 11500
 
 export default function SealedIntro({ groomName, brideName, guestName, themeColor, envelopeMessage, showCouple, showBranding, onComplete }: Props) {
-  const [open, setOpen] = useState(false)
+  const [stage, setStage] = useState<Stage>('closed')
+  const [plain, setPlain] = useState(false) // sans film : fondu vers la carte
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const video  = useRef<HTMLVideoElement>(null)
+  const film   = useRef<Promise<EnvelopeFilm | null>>(null)
+  const openedAt = useRef(0)
 
   useEffect(() => {
-    if (!open) return
+    let gone = false
+    const ready = createEnvelope(canvas.current!, video.current!, themeColor)
+      .then(result => { if (gone) { result.destroy(); return null } return result })
+      .catch(reason => { console.warn('Enveloppe animée indisponible :', reason); return null })
+    film.current = ready
+    return () => { gone = true; ready.then(result => result?.destroy()) }
+  }, [themeColor])
+
+  useEffect(() => {
+    if (stage !== 'open' && stage !== 'leaving') return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(onComplete, still ? 2600 : DURATION)
+    const timer = window.setTimeout(stage === 'open' ? () => setStage('leaving') : onComplete, stage === 'leaving' ? 800 : plain || still ? 6000 : DURATION)
     return () => window.clearTimeout(timer)
-  }, [open, onComplete])
+  }, [stage, plain, onComplete])
+
+  const open = async () => {
+    setStage('waiting')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const late = new Promise<false>(done => setTimeout(() => done(false), 7000))
+    const started = !still && await Promise.race([
+      film.current!.then(result => (result ? result.play().then(() => true) : false)).catch(() => false), late,
+    ])
+    if (!started) setPlain(true)
+    openedAt.current = Date.now()
+    setStage('open')
+  }
+
+  // Une fois la carte lisible, toucher l'écran mène directement à l'invitation.
+  const skip = () => { if (stage === 'open' && Date.now() - openedAt.current > (plain ? 1500 : 5500)) setStage('leaving') }
 
   const vars = {
-    '--scene':  mixColor(themeColor, 34, '#0c0908'),
-    '--edge':   mixColor(themeColor, 9,  '#060404'),
-    '--paper':  mixColor(themeColor, 13, '#fffaf2'),
-    '--fold':   mixColor(themeColor, 24, '#f3e9dc'),
-    '--deep':   mixColor(themeColor, 34, '#d9c9b8'),
-    '--lining': mixColor(themeColor, 74, '#241a18'),
-    '--ink':    mixColor(themeColor, 30, '#2a1f1d'),
-    '--line':   mixColor(themeColor, 60, '#a8834a'),
+    '--paper':     mixColor(themeColor, 88, '#120a0a'),
+    '--paper-low': mixColor(themeColor, 60, '#120a0a'),
+    '--ink':       mixColor(themeColor, 34, '#2a1c19'),
+    '--line':      mixColor(themeColor, 45, '#a8834a'),
+    '--wing':      mixColor(themeColor, 26, '#ffe9dc'),
+    '--wing-deep': mixColor(themeColor, 58, '#f3c9b4'),
   } as CSSProperties
 
   return (
-    <div data-invite-intro className={`${styles.scene} ${open ? styles.open : ''}`} style={vars}>
-      {showBranding && <p className={styles.brand}>AlmightyService</p>}
-      {open && <Petals count={26} delay={0.8} behind />}
-      <button type="button" className={styles.envelope} onClick={() => setOpen(true)} disabled={open} aria-label={`Ouvrir l’invitation de ${guestName}`}>
-        <span className={`${styles.part} ${styles.back}`}><i /></span>
-        <span className={styles.card}>
-          <span className={styles.frame}>
+    <div data-invite-intro className={`${styles.scene} ${styles[stage]} ${plain ? styles.plain : ''}`} style={vars} onClick={skip}>
+      <video ref={video} className={styles.source} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+      <canvas ref={canvas} className={styles.canvas} width={864} height={1536} aria-hidden="true" />
+
+      {(stage === 'open' || stage === 'leaving') && (
+        <>
+          <span className={styles.flight}><Butterfly shadow /></span>
+          <span className={styles.flight}><Butterfly /></span>
+          <div className={styles.letter} role="status">
             <small>Invitation</small>
-            {showCouple && <b>{groomName} &amp; {brideName}</b>}
+            {showCouple && <b>{groomName}<br /><i>&amp;</i><br />{brideName}</b>}
             <em>{envelopeMessage?.trim() || 'vous prient de leur faire l’honneur'}</em>
-            <i />
+            <span className={styles.rule} />
             <strong>{guestName}</strong>
-          </span>
-        </span>
-        <span className={`${styles.part} ${styles.front}`}>
-          <svg viewBox="0 0 100 110" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 0 L52 58 L0 110Z" className={styles.side} /><path d="M100 0 L48 58 L100 110Z" className={styles.side} />
-            <path d="M0 110 L46 55 Q50 51 54 55 L100 110Z" className={styles.bottom} />
-          </svg>
-        </span>
-        <span className={`${styles.part} ${styles.flap}`}>
-          <span className={styles.hinge}>
-            <svg viewBox="0 0 100 66" preserveAspectRatio="none" className={styles.outside} aria-hidden="true"><path d="M0 0 H100 L55 61 Q50 67 45 61Z" /></svg>
-            <svg viewBox="0 0 100 66" preserveAspectRatio="none" className={styles.inside} aria-hidden="true"><path d="M0 66 H100 L55 5 Q50 -1 45 5Z" /></svg>
-          </span>
-        </span>
-        <span className={styles.seal}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {[0, 1].map(i => <img key={i} src="/images/gold-ring-wax-seal.webp" alt="" draggable={false} />)}
-        </span>
+            {showBranding && <p>AlmightyService</p>}
+          </div>
+        </>
+      )}
+
+      <button type="button" className={styles.seal} onClick={open} disabled={stage !== 'closed'} aria-label={`Ouvrir l’invitation de ${guestName}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {[0, 1].map(i => <img key={i} src="/images/gold-ring-wax-seal.webp" alt="" draggable={false} />)}
       </button>
-      <p className={styles.hint}>Touchez le sceau pour ouvrir</p>
+      {(stage === 'closed' || stage === 'waiting') && <p className={styles.hint}>{stage === 'waiting' ? 'Un instant…' : 'Touchez le sceau pour ouvrir'}</p>}
     </div>
   )
 }

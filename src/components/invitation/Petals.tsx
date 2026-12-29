@@ -7,9 +7,9 @@ import styles from './Petals.module.css'
 const spread = (i: number, step: number) => ((i * step) % 100) / 100
 
 /** Pluie de pétales jouée une fois, par-dessus la page, sans gêner les touches. */
-export default function Petals({ count = 26, delay = 0, behind = false }: { count?: number; delay?: number; behind?: boolean }) {
+export default function Petals({ count = 26, delay = 0 }: { count?: number; delay?: number }) {
   return (
-    <div className={styles.rain} style={behind ? { zIndex: 0 } : undefined} aria-hidden="true">
+    <div className={styles.rain} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
         const size = 16 + spread(i, 37) * 22
         return (
