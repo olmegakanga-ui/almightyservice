@@ -141,7 +141,7 @@ export default function SaveTheDateSettings({ eventId, groom, bride, date }: Pro
       </label>
 
       <h2>Textes du film</h2>
-      <div className="duo-grid">
+      <div className={styles.duo}>
         <label className={styles.field}>Premier prénom<input type="text" maxLength={24} value={config.name1} onChange={e => set({ name1: e.target.value })} /></label>
         <label className={styles.field}>Deuxième prénom<input type="text" maxLength={24} value={config.name2} onChange={e => set({ name2: e.target.value })} /></label>
         {([0, 1] as const).map(i => [
@@ -165,7 +165,7 @@ export default function SaveTheDateSettings({ eventId, groom, bride, date }: Pro
       </label>
       {uploading && <p className={styles.help} role="status">Envoi de la chanson…</p>}
       <label className={styles.field}>ou coller son adresse<input type="url" value={config.music.url} placeholder="https://…" onChange={e => setMusic({ url: e.target.value })} /></label>
-      <div className="duo-grid">
+      <div className={styles.duo}>
         <label className={styles.field}>Commencer à (secondes)<input type="number" min={0} max={900} value={config.music.start} onChange={e => setMusic({ start: Math.max(0, Number(e.target.value) || 0) })} /></label>
         <label className={styles.field}>Volume : {config.music.volume} %<input type="range" min={0} max={100} step={5} value={config.music.volume} onChange={e => setMusic({ volume: Number(e.target.value) })} /></label>
       </div>

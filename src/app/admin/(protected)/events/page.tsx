@@ -37,7 +37,7 @@ export default function AdminEventsPage() {
     load()
   }, [])
 
-  const sections = ['guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
+  const sections = ['save-the-date', 'guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
 
   if (loading) {
     return (

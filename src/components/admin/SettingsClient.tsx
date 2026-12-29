@@ -7,7 +7,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import ImageUpload from '@/components/admin/ImageUpload'
-import SaveTheDateSettings from '@/components/admin/SaveTheDateSettings'
 import GalleryUpload from '@/components/admin/GalleryUpload'
 import { parseEventDate } from '@/lib/date-utils'
 import {
@@ -78,7 +77,7 @@ interface Props {
   event: Event
 }
 
-type Tab = 'general' | 'content' | 'program' | 'drinks' | 'media' | 'rsvp' | 'apparence' | 'extras' | 'sections' | 'savethedate'
+type Tab = 'general' | 'content' | 'program' | 'drinks' | 'media' | 'rsvp' | 'apparence' | 'extras' | 'sections'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'general',   label: 'Général' },
@@ -90,7 +89,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'apparence', label: 'Apparence' },
   { id: 'extras',    label: 'Musique & Cadeaux' },
   { id: 'sections',  label: 'Sections' },
-  { id: 'savethedate', label: 'Save the date' },
 ]
 
 const DEFAULT_SECTIONS = ['countdown','card','rsvp','qrcode','drinks','guestbook','gift','map','dresscode','gallery']
@@ -488,7 +486,7 @@ export default function SettingsClient({ event }: Props) {
           <button onClick={handleDuplicate} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 18px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             <Copy size={14} /> Dupliquer
           </button>
-          {tab !== 'savethedate' && <SaveButton />}
+          <SaveButton />
         </div>
       </div>
 
@@ -505,11 +503,6 @@ export default function SettingsClient({ event }: Props) {
         <div style={{ padding: '14px 16px', background: 'rgba(184,80,96,0.1)', border: '1px solid rgba(184,80,96,0.3)', borderRadius: '12px', marginBottom: '24px' }}>
           <p style={{ color: '#E89AA6', fontSize: '0.85rem' }}>{error}</p>
         </div>
-      )}
-
-      {/* ── SAVE THE DATE ── enregistré à part, avec son propre bouton */}
-      {tab === 'savethedate' && (
-        <SaveTheDateSettings eventId={event.id} groom={event.groom_name} bride={event.bride_name} date={String(event.event_date).slice(0, 10)} />
       )}
 
       {/* ── GÉNÉRAL ── */}
@@ -1150,7 +1143,7 @@ export default function SettingsClient({ event }: Props) {
 
       {/* Bouton save fixe */}
       <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 100 }}>
-        {tab !== 'savethedate' && <SaveButton fixed />}
+        <SaveButton fixed />
       </div>
 
       <style>{`

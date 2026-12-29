@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Download, Loader, RefreshCw, Trash2, UserPlus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatDay } from '@/lib/save-the-date/config'
+import SaveTheDateHeader from './SaveTheDateHeader'
 import SaveTheDateLink from './SaveTheDateLink'
 import styles from './SaveTheDate.module.css'
 
@@ -23,6 +24,7 @@ export interface Answer {
 
 interface Props {
   eventId: string
+  admin: boolean
   names: string
   dates: string[]
   askDays: boolean
@@ -39,7 +41,7 @@ type Filter = typeof FILTERS[number][0]
 const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const shortDay = (date: string) => formatDay(date, { day: 'numeric', month: 'short' })
 
-export default function SaveTheDateClient({ eventId, names, dates, askDays, link, initialAnswers, loadError }: Props) {
+export default function SaveTheDateClient({ eventId, admin, names, dates, askDays, link, initialAnswers, loadError }: Props) {
   const router = useRouter()
   const [answers, setAnswers] = useState(initialAnswers)
   const [source, setSource] = useState(initialAnswers)
@@ -114,12 +116,11 @@ export default function SaveTheDateClient({ eventId, names, dates, askDays, link
 
   return (
     <div className={styles.page}>
-      <p className={styles.over}>{names}</p>
-      <h1 className={styles.title}>Save the date</h1>
+      <SaveTheDateHeader eventId={eventId} names={names} admin={admin} />
 
       {link
         ? <SaveTheDateLink token={link.token} enabled={link.enabled} names={names} />
-        : <p className={styles.empty}>Le save the date de ce mariage n’est pas encore préparé. Il se règle dans Paramètres, onglet « Save the date ».</p>}
+        : <p className={styles.empty}>Le save the date n’est pas encore préparé.{admin && ' Commencez par la page Réglages.'}</p>}
 
       <div className={styles.stats}>
         <div><b>{answers.length}</b>réponses « oui »</div>
@@ -129,14 +130,16 @@ export default function SaveTheDateClient({ eventId, names, dates, askDays, link
       </div>
 
       <div className={styles.row}>
-        <button type="button" className={styles.gold} onClick={convert} disabled={busy || !ready}>
-          {busy ? <Loader size={16} className={styles.spin} /> : <UserPlus size={16} />}
-          Ajouter aux invités ({ready})
-        </button>
+        {admin && (
+          <button type="button" className={styles.gold} onClick={convert} disabled={busy || !ready}>
+            {busy ? <Loader size={16} className={styles.spin} /> : <UserPlus size={16} />}
+            Ajouter aux invités ({ready})
+          </button>
+        )}
         <button type="button" className={styles.button} onClick={() => router.refresh()}><RefreshCw size={15} /> Actualiser</button>
         <button type="button" className={styles.button} onClick={exportCsv} disabled={!answers.length}><Download size={15} /> Exporter</button>
       </div>
-      <p className={styles.help}>Choisissez Solo ou Couple pour chaque personne, puis ajoutez-les aux invités. Les invités ne voient pas ce choix.</p>
+      <p className={styles.help}>Choisissez Solo ou Couple pour chaque personne{admin && ', puis ajoutez-les aux invités du mariage'}. Les invités ne voient pas ce choix.</p>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}

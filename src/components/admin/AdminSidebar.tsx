@@ -15,9 +15,11 @@ import {
 } from 'lucide-react'
 
 const ALL_NAV_ITEMS = [
-  { slug: 'settings',  label: 'Paramètres',    icon: Settings,       roles: ['superadmin'] },
-  { slug: 'access',    label: 'Accès',          icon: Key,            roles: ['superadmin'] },
-  { slug: 'save-the-date', label: 'Save the date', icon: CalendarHeart, roles: ['superadmin', 'couple'] },
+  { slug: 'save-the-date',          label: 'Réponses',         icon: CalendarHeart, roles: ['superadmin', 'save_the_date'] },
+  { slug: 'save-the-date/reglages', label: 'Réglages',         icon: Settings,      roles: ['superadmin'] },
+  { slug: 'save-the-date/acces',    label: 'Accès des mariés', icon: Key,           roles: ['superadmin'] },
+  { slug: 'settings',  label: 'Paramètres du mariage', icon: Settings,       roles: ['superadmin'] },
+  { slug: 'access',    label: 'Accès du mariage', icon: Key,            roles: ['superadmin'] },
   { slug: 'guests',    label: 'Invités',         icon: Users,          roles: ['superadmin', 'couple'] },
   { slug: 'tables',    label: 'Tables',          icon: Table2,         roles: ['superadmin', 'couple'] },
   { slug: 'drinks',    label: 'Boissons',        icon: Wine,           roles: ['superadmin', 'couple'] },
@@ -30,7 +32,8 @@ const ALL_NAV_ITEMS = [
   { slug: 'seating',   label: 'Plan de salle',   icon: Map,            roles: ['superadmin', 'couple', 'protocole'] },
 ]
 
-const SECTION_GESTION = ['settings', 'access', 'save-the-date', 'guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
+const SECTION_GESTION = ['settings', 'access', 'guests', 'tables', 'drinks', 'guestbook', 'reactions', 'whatsapp']
+const SECTION_SAVE_THE_DATE = ['save-the-date', 'save-the-date/reglages', 'save-the-date/acces']
 const SECTION_JOUR_J  = ['scan', 'orientation', 'checkin', 'seating']
 
 interface Props {
@@ -41,10 +44,12 @@ export default function AdminSidebar({ userEmail }: Props) {
   const pathname        = usePathname()
   const router          = useRouter()
   const [open, setOpen] = useState(false)
-  const [role, setRole] = useState<string>('superadmin')
+  const [found, setFound] = useState<{ eventId: string; role: string } | null>(null)
 
   const match   = pathname.match(/\/admin\/events\/([^/]+)/)
   const eventId = match?.[1]
+  // Tant que le rôle n'est pas connu, aucun menu ne s'affiche.
+  const role = !eventId ? 'superadmin' : found?.eventId === eventId ? found.role : ''
 
   useEffect(() => {
     if (!eventId || !userEmail) return
@@ -58,8 +63,7 @@ export default function AdminSidebar({ userEmail }: Props) {
         .eq('event_id', eventId)
         .single()
 
-      if (data) setRole(data.role)
-      else setRole('superadmin')
+      setFound({ eventId, role: data?.role ?? 'superadmin' })
     }
 
     load()
@@ -72,6 +76,7 @@ export default function AdminSidebar({ userEmail }: Props) {
   }
 
   const visibleItems = ALL_NAV_ITEMS.filter(item => item.roles.includes(role))
+  const saveTheDateItems = visibleItems.filter(i => SECTION_SAVE_THE_DATE.includes(i.slug))
   const gestionItems = visibleItems.filter(i => SECTION_GESTION.includes(i.slug))
   const jourJItems   = visibleItems.filter(i => SECTION_JOUR_J.includes(i.slug))
 
@@ -82,7 +87,7 @@ export default function AdminSidebar({ userEmail }: Props) {
     padding:        '10px 16px',
     borderRadius:   '10px',
     textDecoration: 'none',
-    color:      active ? 'var(--gold-light)' : 'rgba(255,255,255,0.4)',
+    color:      active ? 'var(--gold-light)' : 'rgba(255,255,255,0.65)',
     background: active ? 'rgba(201,169,110,0.1)' : 'transparent',
     border:     active ? '1px solid rgba(201,169,110,0.2)' : '1px solid transparent',
     fontSize:       '0.85rem',
@@ -93,6 +98,8 @@ export default function AdminSidebar({ userEmail }: Props) {
   const roleBadge = () => {
     if (role === 'superadmin') return { label: 'Super Admin', color: '#F5A623', icon: Crown }
     if (role === 'couple')     return { label: 'Mariés',      color: '#9DB4F5', icon: Users }
+    if (role === 'save_the_date') return { label: 'Save the date', color: '#E7A3B7', icon: CalendarHeart }
+    if (!role)                 return { label: ' ',           color: 'transparent', icon: Shield }
     return                            { label: 'Protocole',   color: '#7EC89A', icon: Shield }
   }
 
@@ -182,18 +189,47 @@ export default function AdminSidebar({ userEmail }: Props) {
             </Link>
           )}
 
+          {/* Section Save the date */}
+          {saveTheDateItems.length > 0 && (
+            <>
+              <p style={{
+                fontSize:      '0.8rem',
+                color:         'rgba(255,255,255,0.6)',
+                padding:       '0 8px',
+                marginBottom:  '6px',
+              }}>
+                Save the date
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginBottom: '16px' }}>
+                {saveTheDateItems.map(item => {
+                  const href   = `/admin/events/${eventId}/${item.slug}`
+                  const active = pathname === href
+                  return (
+                    <Link
+                      key={item.slug}
+                      href={href}
+                      style={linkStyle(active)}
+                      onClick={() => setOpen(false)}
+                    >
+                      <item.icon size={16} />
+                      {item.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            </>
+          )}
+
           {/* Section Gestion */}
           {gestionItems.length > 0 && (
             <>
               <p style={{
-                fontSize:      '0.55rem',
-                letterSpacing: '0.25em',
-                textTransform: 'uppercase',
-                color:         'rgba(255,255,255,0.15)',
+                fontSize:      '0.8rem',
+                color:         'rgba(255,255,255,0.6)',
                 padding:       '0 8px',
                 marginBottom:  '6px',
               }}>
-                Gestion
+                Mariage
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginBottom: '16px' }}>
                 {gestionItems.map(item => {
@@ -219,10 +255,8 @@ export default function AdminSidebar({ userEmail }: Props) {
           {jourJItems.length > 0 && (
             <>
               <p style={{
-                fontSize:      '0.55rem',
-                letterSpacing: '0.25em',
-                textTransform: 'uppercase',
-                color:         'rgba(255,255,255,0.15)',
+                fontSize:      '0.8rem',
+                color:         'rgba(255,255,255,0.6)',
                 padding:       '0 8px',
                 marginBottom:  '6px',
               }}>
