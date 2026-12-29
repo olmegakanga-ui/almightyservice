@@ -30,6 +30,7 @@ interface Props {
   names: string
   dates: string[]
   askDays: boolean
+  askReply: boolean
   link: { token: string; enabled: boolean } | null
   initialAnswers: Answer[]
   loadError: boolean
@@ -43,7 +44,7 @@ type Filter = typeof FILTERS[number][0]
 const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const shortDay = (date: string) => formatDay(date, { day: 'numeric', month: 'short' })
 
-export default function SaveTheDateClient({ eventId, admin, names, dates, askDays, link, initialAnswers, loadError }: Props) {
+export default function SaveTheDateClient({ eventId, admin, names, dates, askDays, askReply, link, initialAnswers, loadError }: Props) {
   const router = useRouter()
   const [answers, setAnswers] = useState(initialAnswers)
   const [source, setSource] = useState(initialAnswers)
@@ -142,8 +143,10 @@ export default function SaveTheDateClient({ eventId, admin, names, dates, askDay
       <SaveTheDateHeader eventId={eventId} names={names} admin={admin} />
 
       {link
-        ? <SaveTheDateLink token={link.token} enabled={link.enabled} names={names} />
+        ? <SaveTheDateLink token={link.token} enabled={link.enabled} names={names} reply={askReply} />
         : <p className={styles.empty}>Le save the date n’est pas encore préparé.{admin && ' Commencez par la page Réglages.'}</p>}
+
+      {link && !askReply && <p className={styles.help}>Le RSVP est désactivé : les invités voient le film, sans pouvoir répondre. Les réponses déjà reçues restent ici.{admin && ' Il se réactive dans les Réglages.'}</p>}
 
       <div className={styles.stats}>
         <div><b>{yes}</b>« oui »</div>

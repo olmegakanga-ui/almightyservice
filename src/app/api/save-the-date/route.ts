@@ -25,6 +25,8 @@ export async function POST(request: NextRequest) {
     if (denied) return fail('Cette page n’est pas encore ouverte.', 404)
   }
 
+  if (!page.config.askReply) return fail('Les mariés ne prennent pas de réponses pour le moment.', 403)
+
   // Champ invisible : seul un robot le remplit.
   if (body.website) return NextResponse.json({ success: true })
 

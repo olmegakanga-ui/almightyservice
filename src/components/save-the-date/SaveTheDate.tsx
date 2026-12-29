@@ -181,7 +181,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
               ? <button type="button" className={styles.primary} onClick={open}>Ouvrir</button>
               : <p className={styles.loading} role="status">Chargement du film…</p>}
             {stage === 'waiting' && slow && (
-              <button type="button" className={styles.text} onClick={skip}>Répondre sans attendre le film</button>
+              <button type="button" className={styles.text} onClick={skip}>{config.askReply ? 'Répondre sans attendre le film' : 'Voir les dates sans attendre le film'}</button>
             )}
           </div>
         )}
@@ -206,7 +206,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
 
         {preview && <p className={styles.preview}>Aperçu : page pas encore ouverte aux invités</p>}
 
-        {stage === 'choice' && (
+        {stage === 'choice' && config.askReply && (
           <div className={styles.choice}>
             <button type="button" className={styles.primary} onClick={() => answer(true)}>Oui, je serai là</button>
             <button type="button" className={styles.text} onClick={() => answer(false)}>Je ne pourrai pas venir</button>

@@ -7,11 +7,11 @@ import styles from './SaveTheDate.module.css'
 
 const never = () => () => {}
 
-export default function SaveTheDateLink({ token, enabled, names }: { token: string; enabled: boolean; names: string }) {
+export default function SaveTheDateLink({ token, enabled, names, reply }: { token: string; enabled: boolean; names: string; reply: boolean }) {
   const [copied, setCopied] = useState(false)
   const origin = useSyncExternalStore(never, publicOrigin, () => '')
   const url = `${origin}/save-the-date/${token}`
-  const message = encodeURIComponent(`${names} se marient ! Réservez la date et dites-nous si vous serez là : ${url}`)
+  const message = encodeURIComponent(`${names} se marient ! ${reply ? 'Réservez la date et dites-nous si vous serez là' : 'Réservez la date'} : ${url}`)
 
   const copy = async () => {
     try {

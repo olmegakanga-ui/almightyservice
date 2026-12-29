@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { config } = data
   const title = `${config.name1} & ${config.name2} — Save the date`
-  const description = [bothDates(config), config.place].filter(Boolean).join(', ') + '. Serez-vous des nôtres ?'
+  const description = [bothDates(config), config.place].filter(Boolean).join(', ') + (config.askReply ? '. Serez-vous des nôtres ?' : '. Réservez la date !')
   // Aperçu du lien dans WhatsApp : la photo du cadre
   const url = config.photos.frame.url.replace(/(res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?:[^/]*,[^/]*\/)?/, '$1w_1200,h_630,c_fill,g_faces,q_auto,f_jpg/')
   const images = url ? [{ url, width: 1200, height: 630, alt: title }] : []

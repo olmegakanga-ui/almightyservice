@@ -133,7 +133,7 @@ export default function SaveTheDateSettings({ eventId, groom, bride, date }: Pro
 
   return (
     <div className={styles.settings}>
-      {token && <SaveTheDateLink token={token} enabled={live} names={`${config.name1} & ${config.name2}`} />}
+      {token && <SaveTheDateLink token={token} enabled={live} names={`${config.name1} & ${config.name2}`} reply={config.askReply} />}
 
       <label className={styles.check}>
         <input type="checkbox" checked={enabled} onChange={e => { setEnabled(e.target.checked); setState('idle') }} />
@@ -185,11 +185,17 @@ export default function SaveTheDateSettings({ eventId, groom, bride, date }: Pro
         </div>
       )}
 
-      <h2>Formulaire</h2>
+      <h2>Réponses des invités (RSVP)</h2>
       <label className={styles.check}>
-        <input type="checkbox" checked={config.askDays} onChange={e => set({ askDays: e.target.checked })} />
-        <span><b>Demander le jour de présence</b>L’invité coche la première date, la deuxième ou les deux.</span>
+        <input type="checkbox" checked={config.askReply} onChange={e => set({ askReply: e.target.checked })} />
+        <span><b>Activer le RSVP</b>Décoché, l’invité voit le film et les dates, sans bouton pour répondre. Les réponses déjà reçues sont gardées.</span>
       </label>
+      {config.askReply && (
+        <label className={styles.check}>
+          <input type="checkbox" checked={config.askDays} onChange={e => set({ askDays: e.target.checked })} />
+          <span><b>Demander le jour de présence</b>L’invité coche la première date, la deuxième ou les deux.</span>
+        </label>
+      )}
 
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.saveBar}>

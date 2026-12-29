@@ -7,6 +7,8 @@ export interface SaveTheDateConfig {
   photos: { frame: Photo; print1: Photo; print2: Photo }
   music: { url: string; start: number; volume: number }
   theme: { title: string; colors: string }
+  /** L'invité peut répondre (RSVP) ; sinon la page montre seulement le film et les dates. */
+  askReply: boolean
   askDays: boolean
 }
 
@@ -47,6 +49,7 @@ export function readConfig(raw: unknown, base: Defaults): SaveTheDateConfig {
     photos: { frame: photo(photos.frame), print1: photo(photos.print1), print2: photo(photos.print2) },
     music: { url: link(music.url), start: num(music.start, 0, 900, 0), volume: num(music.volume, 0, 100, 80) },
     theme: { title: text(theme.title, 40), colors: text(theme.colors, 40) },
+    askReply: c.askReply !== false,
     askDays: c.askDays === true,
   }
 }
