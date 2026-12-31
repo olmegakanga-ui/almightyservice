@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { normalizePhone } from '@/lib/save-the-date/config'
+import { sendQuoteAlert } from '@/lib/quote-alert'
 import { SERVICES } from '@/lib/services'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -55,5 +56,8 @@ export async function POST(request: NextRequest) {
     console.error('Erreur devis:', error.message)
     return fail(oops, 500)
   }
+  after(() => sendQuoteAlert({
+    service: SERVICES.find(s => s.id === body.service)!.name, name: full_name, phone, date: event_date, message,
+  }))
   return NextResponse.json({ success: true })
 }

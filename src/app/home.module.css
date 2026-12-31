@@ -25,33 +25,10 @@
   outline-offset: 4px;
 }
 
-.header,
-.footer {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 20px 24px;
-}
 
-.logo { display: block; width: clamp(180px, 50vw, 230px); height: auto; }
 
-.quietLink {
-  padding: 10px 0;
-  font-size: 0.9375rem;
-  color: var(--navy);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(0, 0, 102, 0.3);
-}
-.quietLink:hover { text-decoration-color: currentColor; }
 
 .heroText { max-width: 600px; }
-.header { max-width: 1240px; }
 .heroText h1 { font-size: clamp(1.75rem, 8.2vw, 3.5rem); }
 .heroText h1 span { display: block; }
 .heroText p { max-width: 42ch; margin: 14px 0 0; font-size: 1.125rem; }
@@ -82,25 +59,20 @@
 .ctaQuiet:hover { background: rgba(0, 0, 102, 0.06); }
 .contact .ctas { justify-content: center; margin-top: 28px; }
 .steps + .cta { margin-top: 36px; }
-.logoLink { display: block; }
 
-.whatsapp {
-  position: fixed;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: #0b6b46;
-  box-shadow: 0 6px 20px rgba(0, 0, 60, 0.28);
+
+.linkLight {
+  display: inline-block;
+  padding: 15px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
   color: #fff;
   font-weight: 500;
   text-decoration: none;
 }
-.whatsapp svg { margin-right: 8px; }
-.whatsapp:hover { background: #08573a; }
+.linkLight:hover { background: rgba(255, 255, 255, 0.1); }
+.more { margin-top: 36px; }
+.ctasSpaced { margin-top: 40px; }
 
 .section { max-width: 1240px; margin: 0 auto; padding: 72px 24px; }
 
@@ -143,6 +115,10 @@
 }
 .steps h3 { margin: 8px 0 4px; font-size: 1.125rem; font-weight: 500; color: var(--navy); }
 
+.stepsDark li { border-color: rgba(232, 213, 176, 0.45); }
+.stepsDark li::before, .stepsDark h3 { color: #e8d5b0; }
+.stepsDark p { margin: 0; }
+
 .hosts { background: var(--navy); color: #dcdcf0; }
 .hostsInner { display: grid; gap: 40px; max-width: 1240px; margin: 0 auto; padding: 80px 24px; }
 .hosts h2 { color: #fff; }
@@ -162,7 +138,6 @@
 }
 .phone:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; }
 
-.footer { padding-bottom: 84px; border-top: 1px solid rgba(0, 0, 102, 0.12); font-size: 0.9375rem; }
 
 @media (min-width: 720px) {
   .steps { grid-template-columns: repeat(2, 1fr); }
@@ -171,13 +146,15 @@
   .hosts dl { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 900px) {
+  .stepsDark { grid-template-columns: repeat(3, 1fr); }
+  .stepsFour { grid-template-columns: repeat(4, 1fr); }
   .heroText h1 { font-size: clamp(2.5rem, 3.9vw, 3.125rem); }
   .lead { grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
 }
 
 @media (max-width: 719px) {
   .ctas { display: block; margin: 0; }
+  .ctasSpaced { margin-top: 36px; }
   .ctas > a { display: block; margin: 0 0 12px; text-align: center; }
-  .header { padding-top: 14px; padding-bottom: 8px; }
   .heroText p { margin-top: 10px; font-size: 1.0625rem; }
 }
