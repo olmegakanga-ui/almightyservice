@@ -11,7 +11,7 @@ import {
   BookOpen, Heart, LogOut, ChevronLeft,
   QrCode, CheckSquare, Map, Menu, X, Navigation,
   MessageCircle, Settings, Key, Crown,
-  Shield, BarChart2, CalendarHeart,
+  Shield, BarChart2, CalendarHeart, Inbox,
 } from 'lucide-react'
 
 const ALL_NAV_ITEMS = [
@@ -161,6 +161,14 @@ export default function AdminSidebar({ userEmail }: Props) {
           >
             <BarChart2 size={16} />
             Statistiques
+          </Link>
+          <Link
+            href="/admin/demandes"
+            style={linkStyle(pathname === '/admin/demandes')}
+            onClick={() => setOpen(false)}
+          >
+            <Inbox size={16} />
+            Demandes de devis
           </Link>
         </nav>
       )}

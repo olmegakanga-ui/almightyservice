@@ -12,7 +12,7 @@ export default function PrivacyPage() {
         Politique de Confidentialité
       </h1>
       <p style={{ color: '#666', marginBottom: '40px' }}>
-        AlmightyService — Dernière mise à jour : 29 mai 2026
+        AlmightyService — Dernière mise à jour : 31 décembre 2026
       </p>
 
       <h2 style={{ fontSize: '1.3rem', marginTop: '32px', marginBottom: '12px' }}>
@@ -32,6 +32,7 @@ export default function PrivacyPage() {
         Les données collectées sont utilisées exclusivement pour :
       </p>
       <ul style={{ paddingLeft: '24px', marginTop: '8px' }}>
+        <li>Répondre aux demandes de devis envoyées depuis le site</li>
         <li>Envoyer des invitations personnalisées via WhatsApp</li>
         <li>Gérer les confirmations de présence (RSVP)</li>
         <li>Préparer la liste des invités à partir des réponses au « save the date »</li>

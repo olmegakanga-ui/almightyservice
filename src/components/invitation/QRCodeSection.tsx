@@ -1,5 +1,6 @@
 'use client'
 
+import { postInvitation } from '@/lib/invitation-api'
 import { useEffect, useState, useRef } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import { Download, Shield, RefreshCw } from 'lucide-react'
@@ -45,11 +46,7 @@ export default function QRCodeSection({
     const generateJWT = async () => {
       setLoading(true)
       try {
-        const res  = await fetch('/api/qr/generate', {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ guestId, eventId }),
-        })
+        const res  = await postInvitation('/api/qr/generate', { guestId, eventId })
         const data = await res.json()
         if (data.success && data.jwt) {
           setQrValue(data.jwt)

@@ -1,5 +1,6 @@
 'use client'
 
+import { postInvitation } from '@/lib/invitation-api'
 import { useState, useEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 import { DrinkCategory } from '@/types/database.types'
@@ -51,18 +52,14 @@ export default function DrinksSection({
     setSaving(true)
     setFailed(false)
     try {
-      const res = await fetch('/api/drinks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const res = await postInvitation('/api/drinks', {
           guestId,
           eventId,
           drinks: next.map(name => ({
             name,
             category: categories.find(c => c.drinks.includes(name))?.categoryName ?? '',
           })),
-        }),
-      })
+        })
       if (!res.ok) throw new Error('Réponse ' + res.status)
     } catch (err) {
       console.error('Erreur sauvegarde boissons:', err)

@@ -14,7 +14,9 @@ export async function generateMetadata({
   const { token } = await params
   const data      = await getInvitationByToken(token)
 
-  if (!data) return { title: 'Invitation' }
+  // Lien personnel : il porte le nom d'un invité, les moteurs de recherche l'ignorent.
+  const robots = { index: false, follow: false }
+  if (!data) return { title: 'Invitation', robots }
 
   const title       = `${data.groomName} & ${data.brideName} — Invitation`
   const description = `Vous êtes cordialement invité(e) au mariage de ${data.groomName} & ${data.brideName}`
@@ -23,6 +25,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots,
     openGraph: {
       title,
       description,

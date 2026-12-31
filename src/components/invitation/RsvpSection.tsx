@@ -1,5 +1,6 @@
 'use client'
 
+import { postInvitation } from '@/lib/invitation-api'
 import { useState, useEffect, useRef } from 'react'
 import Petals from './Petals'
 import { X, Clock, ArrowRight } from 'lucide-react'
@@ -55,11 +56,7 @@ export default function RsvpSection({
     setLoading(true)
     setError(null)
     try {
-      const res  = await fetch('/api/rsvp', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ guestId, eventId, status: next }),
-      })
+      const res  = await postInvitation('/api/rsvp', { guestId, eventId, status: next })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur réseau')
       setStatus(next)
