@@ -1,23 +1,40 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { MessageCircle } from 'lucide-react'
 import ServiceStage from '@/components/home/ServiceStage'
+import SiteHeader from '@/components/site/SiteHeader'
+import { PHONE_DISPLAY, PHONE_E164, PHONE_HREF, SITE_URL, WHATSAPP_HELLO, whatsappLink } from '@/lib/contact'
+import { SERVICES } from '@/lib/services'
 import styles from './home.module.css'
 
-const PHONE_DISPLAY = '0819 890 918'
-const PHONE_HREF    = 'tel:+243819890918'
 
 const TITLE       = 'Almighty Service — Événements, invitations et informatique à Kinshasa'
 const DESCRIPTION = 'Invitations numériques, sites web et applications, informatique, événementiel et wedding planner à Kinshasa.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.almightyservice.com'),
+  metadataBase: new URL(SITE_URL),
   title:        TITLE,
   description:  DESCRIPTION,
+  alternates:   { canonical: '/' },
   openGraph: {
     title: TITLE, description: DESCRIPTION, url: '/', siteName: 'Almighty Service', locale: 'fr_FR', type: 'website',
     images: [{ url: '/images/partage-almighty-service.jpg', width: 1200, height: 630, alt: 'Almighty Service' }],
   },
+}
+
+const BUSINESS = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Almighty Service',
+  url: SITE_URL,
+  logo: `${SITE_URL}/apple-icon.png`,
+  image: `${SITE_URL}/images/partage-almighty-service.jpg`,
+  telephone: PHONE_E164,
+  description: DESCRIPTION,
+  address: { '@type': 'PostalAddress', addressLocality: 'Kinshasa', addressCountry: 'CD' },
+  areaServed: 'Kinshasa',
+  makesOffer: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.short } })),
 }
 
 const GUEST_STEPS = [
@@ -65,13 +82,16 @@ function Duo({ items }: { items: typeof TECH }) {
 export default function Home() {
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Image src="/images/logo-almighty-service.webp" alt="Almighty Service" width={829} height={176} sizes="230px" loading="eager" className={styles.logo} />
-        <Link href="/admin/login" prefetch={false} className={styles.quietLink}>Connexion</Link>
-      </header>
+      <SiteHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS) }} />
 
       <main>
-        <ServiceStage action={<a href={PHONE_HREF} className={styles.cta}>Appeler le {PHONE_DISPLAY}</a>}>
+        <ServiceStage action={
+          <div className={styles.ctas}>
+            <Link href="/devis" className={styles.cta}>Demander un devis</Link>
+            <Link href="/demo" className={styles.ctaQuiet}>Tester une invitation</Link>
+          </div>
+        }>
           <div className={styles.heroText}>
             <h1><span>De l’invitation au jour J,</span> <span>du site web au réseau</span></h1>
             <p>Une seule équipe à Kinshasa pour vos événements et votre informatique.</p>
@@ -91,6 +111,7 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+              <Link href="/demo" className={styles.cta}>Tester une invitation à votre nom</Link>
             </div>
           </div>
         </section>
@@ -126,6 +147,10 @@ export default function Home() {
           <h2 id="contact">Parlons de votre projet</h2>
           <p>Une date à fêter, un site à créer, un ordinateur en panne : appelez-nous, nous vous dirons ce que nous pouvons faire.</p>
           <a href={PHONE_HREF} className={styles.phone}>{PHONE_DISPLAY}</a>
+          <div className={styles.ctas}>
+            <a href={whatsappLink(WHATSAPP_HELLO)} target="_blank" rel="noopener noreferrer" className={styles.cta}>Écrire sur WhatsApp</a>
+            <Link href="/devis" className={styles.ctaQuiet}>Demander un devis</Link>
+          </div>
         </section>
       </main>
 
@@ -133,6 +158,11 @@ export default function Home() {
         <span>Almighty Service, Kinshasa</span>
         <Link href="/privacy" prefetch={false} className={styles.quietLink}>Confidentialité</Link>
       </footer>
+
+      <a href={whatsappLink(WHATSAPP_HELLO)} target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
+        <MessageCircle size={20} aria-hidden="true" />
+        WhatsApp
+      </a>
     </div>
   )
 }

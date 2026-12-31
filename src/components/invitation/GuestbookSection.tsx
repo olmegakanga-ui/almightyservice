@@ -1,5 +1,6 @@
 'use client'
 
+import { postInvitation } from '@/lib/invitation-api'
 import { useState, useEffect, useRef } from 'react'
 import { Send, Heart } from 'lucide-react'
 
@@ -40,11 +41,7 @@ export default function GuestbookSection({
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/guestbook', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guestId, eventId, message }),
-      })
+      const res = await postInvitation('/api/guestbook', { guestId, eventId, message })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erreur réseau')
       setSubmitted(true)

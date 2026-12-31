@@ -1,5 +1,6 @@
 'use client'
 
+import { postInvitation } from '@/lib/invitation-api'
 import { useState, useEffect, useRef } from 'react'
 
 interface Props {
@@ -67,11 +68,7 @@ export default function GiftSection({ guestId, eventId, initialChoice, preferred
     setFailed(false)
     setSaving(true)
     try {
-      const response = await fetch('/api/gift', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ guestId, eventId, giftType: id }),
-      })
+      const response = await postInvitation('/api/gift', { guestId, eventId, giftType: id })
       if (!response.ok) throw new Error('Enregistrement impossible')
       setChoice(id)
     } catch (err) {

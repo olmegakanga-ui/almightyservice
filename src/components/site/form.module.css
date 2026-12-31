@@ -1,0 +1,63 @@
+.form, .done { max-width: 620px; margin: 0 auto; padding: 24px 24px 88px; }
+.form h1, .done h1 { font-size: clamp(2.125rem, 8vw, 3rem); }
+.lead { margin: 12px 0 28px; }
+.lead a { color: #000066; white-space: nowrap; }
+
+.choices { display: flex; flex-wrap: wrap; margin: 0 -8px 20px 0; padding: 0; border: 0; }
+.choices legend, .field { font-weight: 500; color: #000066; }
+.choices legend { margin-bottom: 10px; }
+.choices label {
+  position: relative;
+  margin: 0 8px 8px 0;
+  padding: 11px 16px;
+  border: 1px solid rgba(0, 0, 102, 0.28);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.choices input { position: absolute; opacity: 0; }
+.choices label:focus-within { outline: 2px solid #b8893b; outline-offset: 2px; }
+.choices .chosen { background: #000066; border-color: #000066; color: #fff; }
+
+.field { display: block; margin-bottom: 20px; }
+.field input, .field textarea {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 102, 0.28);
+  border-radius: 6px;
+  background: #fff;
+  color: #2b2b45;
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input:focus, .field textarea:focus { outline: 2px solid #000066; outline-offset: 1px; }
+.field ::placeholder { color: #6d6d85; opacity: 1; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+
+.submit {
+  display: inline-block;
+  padding: 16px 28px;
+  border: 0;
+  border-radius: 6px;
+  background: #000066;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.submit:hover { background: #1a1a8c; }
+.submit:disabled { opacity: 0.6; cursor: default; }
+.error { margin: 0 0 16px; color: #a3122a; font-weight: 500; }
+.note { margin-top: 14px; font-size: 0.9375rem; }
+.done { padding-top: 56px; }
+.done p { margin: 16px 0 28px; }
+
+@media (max-width: 480px) { .submit { width: 100%; text-align: center; } }

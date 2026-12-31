@@ -57,7 +57,8 @@ export default function Butterfly({ color, since, leaving }: Props) {
       const t = (now - since) / 1000, step = Math.min(0.05, Math.max(0, (now - before) / 1000))
       before = now
       const source = sprite.current
-      if (!source || (t < START && !still)) return
+      // À la fermeture de l'enveloppe, une dernière image peut arriver après le retrait des toiles.
+      if (!source || !body.current || !shade.current || (t < START && !still)) return
       if (!away && !still && (gone.current || t > AWAY)) away = t
 
       let [x, y, size, turn] = along(still ? 9 : t - START)
@@ -82,7 +83,7 @@ export default function Butterfly({ color, since, leaving }: Props) {
         turn += 1.6 * Math.sin(r * 0.8)
       }
 
-      const { width: w, height: h } = body.current!.parentElement!.getBoundingClientRect()
+      const { width: w, height: h } = body.current.parentElement!.getBoundingClientRect()
       const wide = Math.min(w * 0.56, h * 0.36, 300) * size, high = wide * FRAME_H / FRAME_W
       const cx = source.columns, sx = (frame % cx) * FRAME_W, sy = Math.floor(frame / cx) * FRAME_H
       ink.clearRect(0, 0, FRAME_W, FRAME_H)
@@ -100,10 +101,10 @@ export default function Butterfly({ color, since, leaving }: Props) {
         node.style.transform = `translate(${x * w - wide * grow / 2 + dx}px, ${y * h - high * grow / 2 + dy}px) rotate(${turn}deg)`
       }
       const shown = still ? 1 : Math.min(1, (t - START) * 5)
-      body.current!.style.opacity = String(shown)
-      shade.current!.style.opacity = String(shown * (0.42 - 0.2 * lift))
-      place(body.current!, 0, 0, 1)
-      place(shade.current!, wide * (0.035 + 0.13 * lift), wide * (0.05 + 0.17 * lift), 1.1 + 0.08 * lift)
+      body.current.style.opacity = String(shown)
+      shade.current.style.opacity = String(shown * (0.42 - 0.2 * lift))
+      place(body.current, 0, 0, 1)
+      place(shade.current, wide * (0.035 + 0.13 * lift), wide * (0.05 + 0.17 * lift), 1.1 + 0.08 * lift)
     }
     handle = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(handle)
