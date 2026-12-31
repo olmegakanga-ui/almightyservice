@@ -33,17 +33,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 20px 24px;
 }
 
-.brand {
-  font-family: var(--font-script);
-  font-size: 1.75rem;
-  color: var(--navy);
-  white-space: nowrap;
-}
+.logo { display: block; width: clamp(180px, 50vw, 230px); height: auto; }
 
 .quietLink {
   padding: 10px 0;
@@ -55,25 +50,11 @@
 }
 .quietLink:hover { text-decoration-color: currentColor; }
 
-.hero {
-  position: relative;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: clamp(200px, 52vw, 260px) 24px 80px;
-}
-
-.flowers {
-  position: absolute;
-  top: -8px;
-  right: 0;
-  width: min(62vw, 480px);
-  height: auto;
-  pointer-events: none;
-}
-
-.heroText { position: relative; max-width: 600px; }
-.heroText h1 { font-size: clamp(2.75rem, 8vw, 4.75rem); }
-.heroText p { max-width: 46ch; margin: 24px 0 32px; font-size: 1.125rem; }
+.heroText { max-width: 600px; }
+.header { max-width: 1240px; }
+.heroText h1 { font-size: clamp(1.75rem, 8.2vw, 3.5rem); }
+.heroText h1 span { display: block; }
+.heroText p { max-width: 42ch; margin: 14px 0 0; font-size: 1.125rem; }
 
 .cta {
   display: inline-block;
@@ -87,7 +68,24 @@
 }
 .cta:hover { background: #1a1a8c; }
 
-.section { max-width: 1120px; margin: 0 auto; padding: 72px 24px; }
+.section { max-width: 1240px; margin: 0 auto; padding: 72px 24px; }
+
+.lead { display: grid; gap: 24px; }
+.lead > img { width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+
+.tech { background: #eef0fa; }
+
+.duo { display: grid; gap: 56px; margin-top: 16px; }
+.duo img { width: 100%; max-width: 520px; height: auto; }
+.duo h3 {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--navy);
+}
+.duo p { max-width: 46ch; }
 
 .steps {
   display: grid;
@@ -112,14 +110,14 @@
 .steps h3 { margin: 8px 0 4px; font-size: 1.125rem; font-weight: 500; color: var(--navy); }
 
 .hosts { background: var(--navy); color: #dcdcf0; }
-.hostsInner { display: grid; gap: 40px; max-width: 1120px; margin: 0 auto; padding: 80px 24px; }
+.hostsInner { display: grid; gap: 40px; max-width: 1240px; margin: 0 auto; padding: 80px 24px; }
 .hosts h2 { color: #fff; }
 .hosts dl { display: grid; gap: 28px; }
 .hosts dt { font-size: 1.125rem; font-weight: 500; color: #e8d5b0; }
 .hosts dd { max-width: 48ch; }
 
 .contact { max-width: 640px; margin: 0 auto; padding: 88px 24px; text-align: center; }
-.seal { width: 112px; height: auto; margin: 0 auto 24px; }
+.seal { width: 168px; height: auto; margin: 0 auto 24px; }
 .contact p { margin: 16px auto 24px; max-width: 44ch; }
 .phone {
   font-family: var(--font-display);
@@ -133,11 +131,17 @@
 .footer { border-top: 1px solid rgba(0, 0, 102, 0.12); font-size: 0.9375rem; }
 
 @media (min-width: 720px) {
-  .hero { padding-top: 96px; padding-bottom: 140px; }
   .steps { grid-template-columns: repeat(2, 1fr); }
+  .duo { grid-template-columns: repeat(2, 1fr); gap: 48px; }
   .hostsInner { grid-template-columns: 1fr 1.4fr; }
   .hosts dl { grid-template-columns: repeat(2, 1fr); }
 }
-@media (min-width: 1000px) {
-  .steps { grid-template-columns: repeat(4, 1fr); }
+@media (min-width: 900px) {
+  .heroText h1 { font-size: clamp(2.5rem, 3.9vw, 3.125rem); }
+  .lead { grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
+}
+
+@media (max-width: 719px) {
+  .header { padding-top: 14px; padding-bottom: 8px; }
+  .heroText p { margin-top: 10px; font-size: 1.0625rem; }
 }
