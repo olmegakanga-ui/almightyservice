@@ -12,6 +12,7 @@ export default function SiteFooter({ whatsapp = WHATSAPP_HELLO }: { whatsapp?: s
           <ul>
             <li><Link href="/evenements">Almighty Events</Link></li>
             <li><Link href="/digital-it">Almighty Digital &amp; IT</Link></li>
+            <li><Link href="/realisations">Nos réalisations</Link></li>
             <li><Link href="/demo">Tester une invitation</Link></li>
             <li><Link href="/devis">Demander un devis</Link></li>
           </ul>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import ServiceStage from '@/components/home/ServiceStage'
 import SiteFooter from '@/components/site/SiteFooter'
 import SiteHeader from '@/components/site/SiteHeader'
+import WeddingCard from '@/components/site/WeddingCard'
 import { PHONE_DISPLAY, PHONE_E164, PHONE_HREF, SITE_URL, WHATSAPP_HELLO, whatsappLink } from '@/lib/contact'
 import { SERVICES } from '@/lib/services'
 import styles from './home.module.css'
@@ -133,13 +134,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="evenements">
+        <section className={styles.section} aria-label="Réalisation"><WeddingCard /></section>
+
+        <section className={styles.tech} aria-labelledby="evenements"><div className={styles.section}>
           <h2 id="evenements">Pour vos événements</h2>
           <Duo items={EVENTS} />
           <Link href="/evenements" className={`${styles.ctaQuiet} ${styles.more}`}>Découvrir Almighty Events</Link>
-        </section>
+        </div></section>
 
-        <section className={styles.tech} aria-labelledby="informatique">
+        <section aria-labelledby="informatique">
           <div className={styles.section}>
             <h2 id="informatique">Pour votre activité</h2>
             <Duo items={TECH} />

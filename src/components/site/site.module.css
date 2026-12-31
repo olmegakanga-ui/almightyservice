@@ -45,7 +45,7 @@
 .navOpen .navCta { margin-top: 18px; border: 0; text-align: center; }
 .nav .navCta:hover { background: #1a1a8c; }
 
-@media (min-width: 980px) {
+@media (min-width: 1100px) {
   .headerInner { padding: 18px 24px; }
   .burger { display: none; }
   .nav, .navOpen {
@@ -57,7 +57,7 @@
     background: none;
     box-shadow: none;
   }
-  .nav a, .navOpen a { display: block; margin: 0 0 0 26px; padding: 10px 0; border: 0; font-size: 1rem; }
+  .nav a, .navOpen a { display: block; margin: 0 0 0 24px; padding: 10px 0; border: 0; font-size: 1rem; }
   .nav a:not(.navCta):hover { text-decoration: underline; text-underline-offset: 6px; }
   .nav .navCta, .navOpen .navCta { margin-top: 0; padding: 12px 20px; }
 }
@@ -139,4 +139,19 @@ section.dark h2 { color: #fff; }
   .pair { grid-template-columns: 5fr 6fr; column-gap: 56px; align-items: center; }
   .reverse { grid-template-columns: 6fr 5fr; }
   .reverse img { order: 2; }
+}
+
+/* Réalisations */
+.workHead { max-width: 1240px; margin: 0 auto; padding: 16px 24px 24px; }
+.workHead h1 { font-size: clamp(2.375rem, 9vw, 3.75rem); }
+.workFirst { max-width: 1240px; margin: 0 auto; padding: 0 24px 72px; }
+.story { display: grid; }
+.story img { display: block; width: 100%; height: auto; margin-bottom: 24px; border-radius: 6px; background: #c9a77a; }
+.story p { max-width: 50ch; margin: 12px 0 0; }
+.story .when { color: #8a5f1c; font-weight: 500; }
+.story a { margin-top: 24px; }
+
+@media (min-width: 900px) {
+  .story { grid-template-columns: 7fr 5fr; column-gap: 56px; align-items: center; }
+  .story img { margin-bottom: 0; }
 }

@@ -10,6 +10,7 @@ import styles from './site.module.css'
 const LINKS = [
   { href: '/evenements', label: 'Événements' },
   { href: '/digital-it', label: 'Digital & IT' },
+  { href: '/realisations', label: 'Réalisations' },
   { href: '/demo',       label: 'Tester une invitation' },
   { href: '/#contact',   label: 'Contact' },
 ]
