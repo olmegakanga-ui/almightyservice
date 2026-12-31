@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import '@fontsource/pinyon-script/400.css'
+import '@fontsource/bodoni-moda/600.css'
 import DemoInvitation from '@/components/site/DemoInvitation'
 import { SITE_URL } from '@/lib/contact'
 
-const title = 'Tester une invitation numérique — Almighty Service'
-const description = 'Ouvrez une invitation de mariage à votre nom : enveloppe animée, réponse, choix des boissons et QR code.'
+const title = 'Tester un save the date et une invitation — Almighty Service'
+const description = 'Regardez un save the date en vidéo, puis ouvrez une invitation de mariage à votre nom : sceau, papillon, réponse et QR code.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
