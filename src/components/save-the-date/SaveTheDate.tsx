@@ -5,12 +5,12 @@ import { bothDates, formatDay, normalizePhone, type SaveTheDateConfig } from '@/
 import { createFilm, FILM, type Film } from '@/lib/save-the-date/film'
 import styles from './SaveTheDate.module.css'
 
-interface Props { token: string; config: SaveTheDateConfig; preview: boolean }
+interface Props { token: string; config: SaveTheDateConfig; preview: boolean; /** Essai public : la réponse ne part nulle part, et une barre occupe le bas de l'écran. */ demo?: boolean }
 type Stage = 'closed' | 'waiting' | 'playing' | 'choice' | 'form' | 'thanks'
 
 const longDay = (date: string) => formatDay(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-export default function SaveTheDate({ token, config, preview }: Props) {
+export default function SaveTheDate({ token, config, preview, demo = false }: Props) {
   const [stage, setStage] = useState<Stage>('closed')
   const [slow, setSlow]   = useState(false)
   const [plain, setPlain] = useState(false)
@@ -120,6 +120,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
       return
     }
     setError('')
+    if (demo) { setFirstName(name.split(/\s+/)[0]); setStage('thanks'); return }
     setSending(true)
     try {
       const response = await fetch('/api/save-the-date', {
@@ -144,7 +145,7 @@ export default function SaveTheDate({ token, config, preview }: Props) {
 
   return (
     <main className={styles.page}>
-      <div className={styles.film} style={{ backgroundImage: `url(${FILM}/debut.jpg)` }}>
+      <div className={styles.film} style={{ backgroundImage: `url(${FILM}/debut.jpg)`, bottom: demo ? 'calc(60px + env(safe-area-inset-bottom, 0px))' : undefined }}>
         <h1 className={styles.hidden}>{names}, save the date : {bothDates(config)}{config.place && `, ${config.place}`}</h1>
         <video ref={main} className={styles.source} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <video ref={loop} className={styles.source} muted playsInline loop preload="auto" aria-hidden="true" tabIndex={-1} />
@@ -257,14 +258,16 @@ export default function SaveTheDate({ token, config, preview }: Props) {
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={styles.send} disabled={sending}>{sending ? 'Envoi…' : 'Envoyer ma réponse'}</button>
             <button type="button" className={styles.back} onClick={() => setStage('choice')}>Retour</button>
-            <p className={styles.note}>{coming ? 'Les mariés confirmeront le nombre de places. Vos coordonnées servent uniquement à préparer votre invitation.' : 'Votre réponse est transmise uniquement aux mariés.'} <a href="/privacy">Confidentialité</a></p>
+            <p className={styles.note}>{demo ? 'Ceci est un essai : rien n’est envoyé ni enregistré.' : coming ? 'Les mariés confirmeront le nombre de places. Vos coordonnées servent uniquement à préparer votre invitation.' : 'Votre réponse est transmise uniquement aux mariés.'} <a href="/privacy">Confidentialité</a></p>
           </form>
         )}
 
         {stage === 'thanks' && (
           <div className={styles.sheet} role="status">
             <h2>Merci {firstName} !</h2>
-            <p>{coming
+            <p>{demo
+              ? 'Les mariés verraient votre réponse tout de suite. Quelques mois plus tard, vous recevriez votre invitation : touchez « L’invitation » en bas pour l’ouvrir.'
+              : coming
               ? 'Votre réponse est bien arrivée. Les mariés vous enverront votre invitation plus tard, sur WhatsApp.'
               : 'Les mariés sont prévenus. Vous leur manquerez ce jour-là.'}</p>
             <button type="button" className={styles.back} onClick={() => setStage('choice')}>

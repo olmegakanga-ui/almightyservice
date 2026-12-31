@@ -1,14 +1,8 @@
+import type { SaveTheDateConfig } from '@/lib/save-the-date/config'
 import type { EventData, GuestData } from '@/types/invitation'
 
 /** Identifiant réservé : aucune réponse de cet événement ne part vers le serveur. */
 export const DEMO_EVENT_ID = 'demo'
-
-export const DEMO_STYLES = [
-  { id: 'sealed',  name: 'Le sceau et le papillon' },
-  { id: 'classic', name: 'L’enveloppe dorée' },
-  { id: 'floral',  name: 'Les roses' },
-] as const
-export type DemoStyle = typeof DEMO_STYLES[number]['id']
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -20,17 +14,21 @@ function demoDates() {
   wedding.setDate(wedding.getDate() + ((6 - wedding.getDay() + 7) % 7))
   const limit = new Date(wedding)
   limit.setDate(limit.getDate() - 21)
-  return { eventDate: `${day(wedding)}T19:00:00`, rsvpDeadline: `${day(limit)}T23:59:59` }
+  const traditional = new Date(wedding)
+  traditional.setDate(traditional.getDate() - 7)
+  return { traditional: day(traditional), wedding: day(wedding), eventDate: `${day(wedding)}T19:00:00`, rsvpDeadline: `${day(limit)}T23:59:59` }
 }
 
-export function demoInvitation(name: string, style: DemoStyle): { event: EventData; guest: GuestData } {
+export function demoInvitation(name: string): { event: EventData; guest: GuestData } {
+  const { eventDate, rsvpDeadline } = demoDates()
   return {
     event: {
       id: DEMO_EVENT_ID,
-      presentationStyle: style,
+      presentationStyle: 'sealed',
       groomName: 'Nathan',
       brideName: 'Sarah',
-      ...demoDates(),
+      eventDate,
+      rsvpDeadline,
       venueName: 'Salle des Lauriers',
       venueAddress: 'Adresse fictive, Gombe, Kinshasa',
       venueLat: -4.3033,
@@ -50,7 +48,7 @@ export function demoInvitation(name: string, style: DemoStyle): { event: EventDa
         { categoryName: 'Avec alcool', drinks: ['Vin rouge', 'Vin blanc', 'Bière', 'Champagne'] },
         { categoryName: 'Sans alcool', drinks: ['Eau minérale', 'Jus de fruits frais', 'Soda'] },
       ],
-      themeColor: style === 'classic' ? '#C9A96E' : '#7a1f38',
+      themeColor: '#7a1f38',
       themeColorSecondary: '#D4B483',
       musicUrl: null,
       musicVolume: 30,
@@ -72,5 +70,26 @@ export function demoInvitation(name: string, style: DemoStyle): { event: EventDa
       guestbookMessage: null,
       giftChoice: null,
     },
+  }
+}
+
+const picture = (name: string) => ({ url: `/images/demo/${name}.jpg`, zoom: 100, x: 50, y: 50 })
+
+/** Save the date fictif : des supports « votre photo ici », jamais de vrai couple. */
+export function demoSaveTheDate(): SaveTheDateConfig {
+  const { traditional, wedding } = demoDates()
+  return {
+    name1: 'Sarah',
+    name2: 'Nathan',
+    place: 'Kinshasa, RD Congo',
+    events: [
+      { date: traditional, title: 'Mariage coutumier' },
+      { date: wedding, title: 'Mariage civil, bénédiction nuptiale et soirée dansante' },
+    ],
+    photos: { frame: picture('cadre'), print1: picture('tirage1'), print2: picture('tirage2') },
+    music: { url: '', start: 0, volume: 0 },
+    theme: { title: 'Élégance et romance', colors: 'Bordeaux & Noir' },
+    askReply: true,
+    askDays: false,
   }
 }
