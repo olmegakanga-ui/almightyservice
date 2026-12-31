@@ -69,6 +69,14 @@ export default function AdminSidebar({ userEmail }: Props) {
     load()
   }, [eventId, userEmail])
 
+  // Demandes de devis à rappeler. La base ne répond qu'au superadmin.
+  const [requests, setRequests] = useState(0)
+  useEffect(() => {
+    if (!userEmail) return
+    (createClient() as any).from('quote_requests').select('id', { count: 'exact', head: true }).eq('status', 'new')
+      .then(({ count }: { count: number | null }) => setRequests(count ?? 0))
+  }, [userEmail, pathname])
+
   const handleLogout = async () => {
     const supabase = createClient()
     await supabase.auth.signOut()
@@ -169,6 +177,7 @@ export default function AdminSidebar({ userEmail }: Props) {
           >
             <Inbox size={16} />
             Demandes de devis
+            {requests > 0 && <span aria-label={`${requests} à rappeler`} style={{ marginLeft: 'auto', padding: '1px 8px', borderRadius: '99px', background: 'var(--gold-light)', color: '#17120a', fontSize: '0.75rem', fontWeight: 600 }}>{requests}</span>}
           </Link>
         </nav>
       )}

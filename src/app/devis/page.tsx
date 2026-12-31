@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import QuoteForm from '@/components/site/QuoteForm'
+import SiteFooter from '@/components/site/SiteFooter'
 import SiteHeader from '@/components/site/SiteHeader'
 import { SITE_URL } from '@/lib/contact'
 import styles from '../home.module.css'
@@ -17,6 +18,7 @@ export default async function QuotePage({ searchParams }: { searchParams: Promis
     <div className={styles.page}>
       <SiteHeader />
       <main><QuoteForm initial={typeof service === 'string' ? service : undefined} /></main>
+      <SiteFooter />
     </div>
   )
 }

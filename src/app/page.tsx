@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { MessageCircle } from 'lucide-react'
 import ServiceStage from '@/components/home/ServiceStage'
+import SiteFooter from '@/components/site/SiteFooter'
 import SiteHeader from '@/components/site/SiteHeader'
+import WeddingCard from '@/components/site/WeddingCard'
 import { PHONE_DISPLAY, PHONE_E164, PHONE_HREF, SITE_URL, WHATSAPP_HELLO, whatsappLink } from '@/lib/contact'
 import { SERVICES } from '@/lib/services'
 import styles from './home.module.css'
@@ -118,7 +119,10 @@ export default function Home() {
 
         <section className={styles.hosts} aria-labelledby="hotes">
           <div className={styles.hostsInner}>
-            <h2 id="hotes">Pendant ce temps, vous suivez tout</h2>
+            <div>
+              <h2 id="hotes">Pendant ce temps, vous suivez tout</h2>
+              <Link href="/demo/tableau-de-bord" className={`${styles.linkLight} ${styles.more}`}>Essayer le tableau de bord</Link>
+            </div>
             <dl>
               {HOST_FEATURES.map(feature => (
                 <div key={feature.title}>
@@ -130,21 +134,25 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="evenements">
+        <section className={styles.section} aria-label="Réalisation"><WeddingCard /></section>
+
+        <section className={styles.tech} aria-labelledby="evenements"><div className={styles.section}>
           <h2 id="evenements">Pour vos événements</h2>
           <Duo items={EVENTS} />
-        </section>
+          <Link href="/evenements" className={`${styles.ctaQuiet} ${styles.more}`}>Découvrir Almighty Events</Link>
+        </div></section>
 
-        <section className={styles.tech} aria-labelledby="informatique">
+        <section aria-labelledby="informatique">
           <div className={styles.section}>
             <h2 id="informatique">Pour votre activité</h2>
             <Duo items={TECH} />
+            <Link href="/digital-it" className={`${styles.ctaQuiet} ${styles.more}`}>Découvrir Almighty Digital &amp; IT</Link>
           </div>
         </section>
 
-        <section className={styles.contact} aria-labelledby="contact">
+        <section id="contact" className={styles.contact} aria-labelledby="contact-titre">
           <Image src="/images/symbole-almighty-service.webp" alt="" width={600} height={547} sizes="170px" className={styles.seal} />
-          <h2 id="contact">Parlons de votre projet</h2>
+          <h2 id="contact-titre">Parlons de votre projet</h2>
           <p>Une date à fêter, un site à créer, un ordinateur en panne : appelez-nous, nous vous dirons ce que nous pouvons faire.</p>
           <a href={PHONE_HREF} className={styles.phone}>{PHONE_DISPLAY}</a>
           <div className={styles.ctas}>
@@ -154,15 +162,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <span>Almighty Service, Kinshasa</span>
-        <Link href="/privacy" prefetch={false} className={styles.quietLink}>Confidentialité</Link>
-      </footer>
-
-      <a href={whatsappLink(WHATSAPP_HELLO)} target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
-        <MessageCircle size={20} aria-hidden="true" />
-        WhatsApp
-      </a>
+      <SiteFooter />
     </div>
   )
 }
